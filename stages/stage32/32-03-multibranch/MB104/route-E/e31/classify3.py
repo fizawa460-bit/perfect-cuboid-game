@@ -9,6 +9,7 @@ for f in sorted(sys.argv[1:]):
     for ci, (x, aut) in enumerate(d['covers']):
         O, L = cone_set(np.array(x[:n+1]), np.array(x[n+1:]), n)
         m = len(O)
+        SEP=np.abs(O[:,None]-O[None,:]); np.fill_diagonal(SEP,9); HT=min(1e-5,1e-3*SEP.min())
         idx = np.array(list(itertools.permutations(range(m), 4)))
         CR = cr(O[idx[:,0]],O[idx[:,1]],O[idx[:,2]],O[idx[:,3]]); order=np.argsort(CR.real); CRs=CR[order]
         found = {}
@@ -21,7 +22,7 @@ for f in sorted(sys.argv[1:]):
                 M=mob_from(O[list(src[:3])],O[list(tgt[:3])]); M=M/np.sqrt(np.linalg.det(M))
                 img=apply(M,O)
                 if np.max(np.abs(img-O))<1e-3: continue
-                D=np.abs(img[:,None]-O[None,:]); hit=D.min(1)<1e-5; miss=m-int(hit.sum())
+                D=np.abs(img[:,None]-O[None,:]); hit=D.min(1)<HT; miss=m-int(hit.sum())
                 if miss>2: continue
                 tg=[int(D[i].argmin()) for i in range(m) if hit[i]]
                 if len(set(tg))!=len(tg): continue
