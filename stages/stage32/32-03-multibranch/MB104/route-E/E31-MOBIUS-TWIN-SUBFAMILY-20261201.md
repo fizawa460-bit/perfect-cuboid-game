@@ -131,3 +131,6 @@ python3 -I e31/classify3.py /mnt/project-files/deg7covers/cov_7_*.pkl           
 
 結論（現時点）: 無限位数の場合も、手持ちの道具（E13 定理A・B）では証明に届かない。定理A型の「次数の上限」なら
 出せそうだが、定数は数千の桁で、直接計算（次数9まで）とはつながらない。
+5. **§4 の訂正**: 「μ が有限位数なら μ(C) = C」は一般には言えない（c ∈ C でも μ²c ∈ O とは限らない）。正しくは、
+   O は μ の軌道まるごといくつかと、軌道の一部（たかだか m 本）に分かれる。
+6. 他AIへの質問文・第3版（この一点に絞ったもの）: `/mnt/project-files/middle-thin-lines/question-near-symmetry-lemma.md`。
