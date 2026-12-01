@@ -771,3 +771,202 @@ setup, result, verdict. No E1/endpoint credit is claimed by anything here.
   only as "audited row393 endpoint" and Γ̄ ∩ ℋ_nr = {0}
   only through row393. Yardstick unmoved, as expected;
   no credit.
+- 2026-11-21 EXP17 (stage29 inventory): full inventory of
+  stages/stage29 (38 subdirectories + 8 top-level files =
+  46 units, 319 files), read-only on the repo. Full
+  write-up: exp17-stage29-inventory/INVENTORY.md. Trap-B
+  line stated up front (finite claim = every unit
+  classified with evidence pointers; map work, yardstick
+  unmoved). Tally: AUDITED 43 (every sub-area carries an
+  audit record with PASS, most after bounded/material
+  repairs), SUPERSEDED 3 (29-num-import, absorbed by
+  numerical-ledger R04; roadmap.md as state description;
+  controller.json), KILLED 0 at sub-area level (kills live
+  inside the 29-05 registry and the 29-15/29-16 class
+  system by design), OPEN-ALIVE 0 as work packages (stage
+  CLOSED at 29-17, PASS_AFTER_BOUNDED_STATE_TRANSITION),
+  UNKNOWN 0. HEADLINE 1: the E1-equivalence premise of
+  the whole stage35-ex programme rests on ONE audited
+  item — 29-08's coverage theorem (R29-PESCH-COV =
+  DISCHARGED in route-registry-audited.json; audit
+  independently re-derived arXiv:2604.28072 Thm 2.4,
+  PASS_AFTER_MATERIAL_POSITIVE_REPAIR). Citation check:
+  35-ex's CONTINUATION-JUDGEMENT §Q5 matches 29-08's
+  current state exactly. Caveat: the source papers
+  contradict each other on scope (29-08 itself records
+  PESCHMANN_SOURCE_CONTRADICTION_PRESENT=true), so the
+  theorem stands on the audit's re-proof, not the
+  literature — strong but a single point of failure.
+  HEADLINE 2: of the 13 kernels frozen at 29-17, only
+  ONE (K16-C3-PESCH-EXPONENT-ONE = R29-PESCH-E1 = 35-ex's
+  E1) was ever picked up downstream; the other 12 —
+  including all four executable Class-2 kernels — plus
+  the 16 dormant Class-4 receivers with reactivation
+  triggers (29-16/inactive-inventory.json) and the OPEN
+  R29-PESCH2 inside 29-08 itself are unclaimed assets
+  (treasure list in INVENTORY.md). STALE flags: root
+  controller.json still presents status/current_item =
+  29-07 with no pointer to the 29-17 close (EXP16 failure
+  mode); result.md header blocks in 29-02/02a/02b/13/14/
+  16 still say PENDING though their audits PASS; 29-01's
+  certified map still quotes P(B)=0 only through 5e8
+  (ledger extends to 1e9); 35-ex-side, MAIN-START-HERE
+  still calls E1 a "weaker replacement theorem" though
+  35-ex's own 2026-11-12 audit flagged the wording.
+  Restart-condition answers: (1) non-indexed -> indexed
+  reduction — NOT in stage29 ("indexed" vocabulary
+  absent; 29-08 §4 MW fibration and 29-07's discharged
+  KUM bridges are adjacent but different objects);
+  (2) uniform HIGH correlation bound — NOT in stage29
+  in that form (population-side interaction results
+  exist: Stage27 corridor via 29-01, sole GREEN route
+  J12-POP-INTERACTION, F4 cross-quotient correlation,
+  29-09 local densities — but different receiver, and
+  stage29's own firewalls forbid cross-measure promotion
+  without an exact adapter; population terminal kernels
+  M3-LOCAL-TO-GLOBAL and TERMINAL-P-OVER-M3 themselves
+  still OPEN, P/M3 scale unknown); (3) Cl(O_K)[2]
+  generation certificate (EXP15 blocker) — NOT in
+  stage29 (the degree-105 stem field / genus-52 curve
+  never appears; its Selmer material is genus-two twist
+  families, 29-11 recording a parallel negative: no
+  uniform Selmer closure found). Weakest audit trail:
+  num2 (no in-dir audit.md; quoted as canonical in the
+  ledger). No lab verdict changes; yardstick unmoved;
+  no credit.
+- 2026-11-21 EXP19 (Stage35 W03 formulation + feasibility scout;
+  Stage35 work recorded here for continuity, not the -30 line):
+  exact intersection problem for route TS-S-R3-Q1 written down
+  from source-locked objects (35-02/03/04/06/07 + S34-W03 card).
+  Fiber: three diagonal quadrics in (x,y,p,q,d) over t in Q>1;
+  receiver condition on this route is ONLY the physical-open
+  filter (35-03: no residual squareclass condition), which
+  collapses on C_t(Q), t>1, to x!=0 and y!=0 (p,q,e,z nonzero
+  automatic from d!=0; d=0 gives no projective point), plus
+  the non-algebraic order condition t>1. Classification per
+  the Trap-B gate: (C) NOT W03-SHAPED. Reasons: (1) no B/K
+  split exists -- the fiber model IS the receiver-side family,
+  no auxiliary factor cover (35-03 already recorded W03
+  NOT_APPLIED for exactly this); (2) the intersection is
+  geometrically NONEMPTY, so elimination can decide nothing:
+  sympy probes verify rational degenerate Q(t)-sections
+  (x=0 and y=0 families; t-projection Q-surjective, elimination
+  ideal in Q[t] = (0)) and an explicit Qbar point in the open
+  at t=2, (sqrt7, 3, 4, 3sqrt2, 5); Q-emptiness is pure
+  specialization-new-point arithmetic (= 35-06 branch B6);
+  (3) the card's single-prime residue-witness shape would need
+  a uniform local obstruction for all t>1 at once = branch B5,
+  OPEN_NO_UNIFORM_WITNESS. No new residual R produced (not B);
+  no elimination run (answer predetermined, not A). W03 in
+  elimination form is closed for this route, joining W01
+  not-applicable and W02 locked. Full text:
+  exp19-stage35-w03/FORMULATION.md. No credit; yardstick
+  unmoved.
+- 2026-11-21 EXP20 (Stage35 B5 uniform local obstruction witness
+  scout; Stage35 work recorded here for continuity, not the -30
+  line): for every prime p <= 50, the t-classes in P^1(F_p)
+  admitting an F_p point with x!=0 and y!=0 were computed exactly
+  (diagonal system linearized in squared coordinates; b+c=1;
+  brute-force cross-check at p=5,7,11 and EXP19 degenerate-section
+  checks all PASS). Scout candidates (all non-degenerate classes
+  obstructed): p = 7, 11, 19 only. p = 3 is ALL-DEGENERATE with
+  NO class admitting an open point at all; p = 5 is ALL-DEGENERATE
+  with every class admitting one. p = 1 mod 4 primes: all good
+  classes survive (D=0 mechanism, -1 a square). p = 3 mod 4 splits:
+  23/31/43/47 partially survive (worst p=23, 12/20). Strata check
+  (exact Hensel exhibits mod p^K, rational t0 > 1 in every
+  stratum): ALL candidates KILLED -- at t0=2 an open Q_p point
+  hides with v_p(x)=1 (reduces to the boundary), and near
+  t = +-1, 0, inf the explicit identities (x=3e/4 etc.) give open
+  Q_p points; p=3 likewise killed (t = 4,5,6,4/3). Structural
+  reason recorded: for every odd p the same Hensel patterns give
+  open Q_p points in every stratum, so a single-prime residue
+  obstruction cannot be a B5 witness for this family; what a
+  completed B5 witness still needs is a t-uniform Brauer/torsor
+  obstruction, a regular-model 2-adic obstruction, or a global
+  reciprocity argument -- none source-locked. 35-06 B5 status
+  OPEN_NO_UNIFORM_WITNESS unchanged, but its prime/residue
+  sub-shape is now closed. Full text: exp20-stage35-b5/NOTES.md.
+  No credit; yardstick unmoved.
+
+## EXP21 (2026-11-21) — Stage35 elliptic quotient isogeny check: DONE, exact structure result
+The five quotients of 35-08 fall into exactly 3 isomorphism classes over Q(t):
+{E4 ≅ E2} (X↦X+β), {E3 ≅ E1} (X↦X+1), {E0}; the three classes are pairwise
+non-isogenous over Q̄(t) (specialization-at-t=2 Frobenius argument + Φ_ℓ checks,
+ℓ ∈ {2,3,5,7,13}). Hence Jac(C_t) ∼ A² × B² × C. Gemini's collapse claim confirmed
+in substance, its "pairwise non-isogenous" claim refuted. No wall movement:
+rank jumps of A, B, C remain uncontrolled; no reopen condition met; no credit.
+Full record: exp21-quotient-isogeny/NOTES.md.
+
+## EXP22 (2026-11-21) — Stage35 torsion-preimage certification, Step 1A (class II): DONE, POSITIVE
+From the Gemini x ChatGPT relay (both cross-critiqued; ChatGPT's DM
+map-independence pick was argued down by Gemini: independence is
+near-automatic from the character decomposition and DM height bounds
+h(P) <= c1 h(t) + c2 cannot beat the trivial h(P) >= 2h(t) lower bound
+unless c1 < 2). The converged experiment: (1A) certify over Q(t) that the
+preimage of a quotient's generic torsion is only degenerate points;
+(1B) find explicit rank-0 families via 2-descent.
+Phase 1: the five 35-08 quotients are the forgetful coordinate projections;
+pencil-determinant j-invariants match them exactly to the EXP21 classes
+(forget d -> {E0}; forget x/y -> {E3,E1}; forget p/q -> {E4,E2}).
+Generic torsion (t=2 specialization + PARI elltors for the upper bound,
+halving criterion over Q(t) for the lower bound): {E4,E2} = Z/4 x Z/2
+((alpha,0) halvable: alpha and alpha+beta=1 are squares in Q(t));
+{E0} = Z/4 x Z/2 ((1,0) halvable); {E3,E1} = (Z/2)^2 (nothing halvable).
+Phase 2 (class II, pi = forget x): explicit Weierstrass model of the
+quotient F via Riemann-Roch coordinates phi, psi on the quartic
+Q^2 = (1-s^2)^2 + alpha(1+s^2)^2; j matches E3 exactly; 2-torsion at
+phi in {0, -gamma, -2(t^4+1)/(t^4-1)}. Pullback over Q(t): the four
+torsion points of F are exactly its y=0 points (0,+-1,+-gamma,1), and
+pi^{-1}(E3(Q(t))_tors) in C is exactly the 8 degenerate sections
+[+-beta' : 0 : +-1 : +-gamma : 1], over Qbar(t) already. Hence for any
+t0 > 1 with E3_{t0}(Q) = (Z/2)^2 exactly, U_{t0}(Q) = empty
+unconditionally. Torsion growth at t0: order 4 iff t0^4+1 = 2*sq
+(Fermat: only t0 = +-1, excluded); order 3 (growth to Z/2 x Z/6) NOT
+excluded -- Step 1B families must exclude it separately. Step 1A for
+classes I/III (8 torsion points each) and Step 1B (2-descent on
+Y^2 = X(X-(u^2-v^2)^2)(X+(u^2+v^2)^2); Selmer classes from divisors of
+u^2-v^2, u^2+v^2, 2(u^4+v^4)) remain open. Wall unmoved, no reopen
+condition, no credit. Full record: exp22-torsion-preimage/NOTES.md.
+
+## EXP22 Step 1B (2026-11-21) — rank-0 families: class II IMPOSSIBLE (proved); classes I/III open in family form
+Class II (E3): the x=0 degenerate sections map to a section of E3(Q(t))
+whose t=2 specialization (12/5,-102/25) is non-torsion (tors = (Z/2)^2),
+so rank E3(Q(t)) >= 1; by Silverman specialization rank E3_{t0} >= 1 for
+all but finitely many t0. No infinite rank-0 family exists for E3; the
+Step 1A result for class II is thereby moot in family form. Scout:
+1965 fibers, 1685 rank>=1, 0 certified rank 0, 280 uncertain.
+Classes I/III: opposite picture. E4: 1512/4385 fibers certified rank 0
+(PARI Selmer bound); E0: 89/277. All tested degenerate-section images at
+t=2 are torsion. Torsion growth at t0 > 1 is IMPOSSIBLE for both classes
+(proved: Mazur + halving exclusions; E4 order-8 would need t0^4-1 a
+square -- Fermat; E0 order-8 would need 2 in Q^2). Hence for E4/E0 a
+rank-0 certificate at t0 gives E(Q) = Z/4 x Z/2 exactly, no side
+conditions. E4 descent recorded in universal form with explicit Legendre
+local conditions at primes dividing exactly one descent class. No
+explicit infinite rank-0 family proved: rank 0 is not congruence
+controlled (~35% density in every mod-32 class and parametric line);
+support-forcing parametrizations are S-unit-finite or have unprovable
+infinitude. Step 1B family form OPEN for classes I/III; per-fiber
+decision effective. Details: exp22-torsion-preimage/NOTES.md.
+
+## EXP22 Step 1A classes I/III (2026-11-21) — DONE, POSITIVE; emptiness theorem for rank-0 fibers
+Class I (forget p): explicit model via phi = (Q+gamma)/s^2,
+psi = (Q + A s^2 + gamma)/s^3 on Q^2 = alpha s^4 + (2a+4b) s^2 + alpha
+(j = j(E4) exactly). Torsion points of F_I: (beta',0,+-gamma,1),
+(-beta',0,+-gamma,1) (2-torsion + origin) and (0,+-beta',+-1,1)
+(order 4, phi = gamma +- 2, s^2 = 1). All lifts exist (p^2 = 1 or alpha)
+and pi_I^{-1}(E4(Q(t))_tors) = exactly the 16 degenerate sections.
+Class III (forget d): same shape; phi = (Qt+1)/m^2 etc., j = j(E0);
+2-torsion (0,+-beta',gamma,+-1) in (x,y,p,q), order-4 (+-beta',0,1,+-gamma);
+d^2 = 1 for all lifts; preimage = the 16 degenerate sections.
+Combined with the Step 1B torsion-growth exclusion (E4/E0 torsion is
+Z/4 x Z/2 at EVERY t0 > 1) and finite-flat specialization: THEOREM --
+for every rational t0 > 1 with rank E4_{t0}(Q) = 0 (certified by
+dim Sel^(2) = 2; 1512 examples with u,v <= 120) or rank E0_{t0}(Q) = 0
+(89 examples, u,v <= 30), U_{t0}(Q) = empty unconditionally. First
+unconditional emptiness criterion for this family covering an explicit
+positive-density certifiable parameter set. Infinitude of the certified
+set expected but not proved; generic rank of E4/E0 over Q(t) still open.
+Wall unmoved, no reopen condition, no credit toward the full statement.
+Full record: exp22-torsion-preimage/NOTES.md.
