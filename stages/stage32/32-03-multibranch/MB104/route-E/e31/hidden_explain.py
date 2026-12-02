@@ -53,6 +53,10 @@ for f in sys.argv[2:]:
                         if abs(ap(S, z) - img[h]) < 1e-7 and abs(abs(der(S, z)) / abs(der(M, O[h])) - 1) < 1e-6:
                             ok = True; break
                     allexp &= ok
+                if not allexp:
+                    Ssep = np.abs(O[:, None] - O[None, :]); np.fill_diagonal(Ssep, 9)
+                    print('EXCEPTION', f, ci, 'src', src, 'tg', tg, 'hits', np.where(hit)[0].tolist(), 'labels', K[hit].tolist(), '->', K[j[hit]].tolist(),
+                          'max|log s| %.2e' % ls[hit].max(), 'nsyms', len(syms), 'minsep %.2e' % Ssep.min(), flush=True)
                 k2 = (n, int(hit.sum()), allexp)
                 stat[k2] = stat.get(k2, 0) + 1
 for k in sorted(stat):
