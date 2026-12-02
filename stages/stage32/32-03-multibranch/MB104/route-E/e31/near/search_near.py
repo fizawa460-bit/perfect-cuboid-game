@@ -7,7 +7,7 @@ a,b=int(sys.argv[1]),int(sys.argv[2]); assert a<=b
 EPS=float(sys.argv[3]) if len(sys.argv)>3 else 1e-9
 FA=int(sys.argv[4]) if len(sys.argv)>4 and sys.argv[4]!='-' else None
 DA=sys.argv[7] if len(sys.argv)>7 else '.'; DB=sys.argv[8] if len(sys.argv)>8 else DA
-A=pickle.load(open(f'{DA}/all_{a}.pkl','rb')); Bd=pickle.load(open(f'{DB}/all_{b}.pkl','rb'))
+A=pickle.load(open(f'{DA}/all_{a}.pkl','rb')); Bd=A if (a==b and DA==DB) else pickle.load(open(f'{DB}/all_{b}.pkl','rb'))
 def oddlist(an):
     pts=[];lab=[];ys=[]
     for y in range(6):
@@ -43,8 +43,9 @@ keys=[];qid=[]
 for i,(pts,lab,ys) in enumerate(Q):
     S=jkey(pts[subB]); keys.append(lcode(lab[subB])*4+S[:,0]+1); qid.append(np.full(len(subB),i,np.int32))
 keys=np.concatenate(keys); qid=np.concatenate(qid); qq=np.tile(np.arange(len(subB),dtype=np.int32),len(Q))
-o=np.argsort(keys); keys=keys[o]; qid=qid[o]; qq=qq[o]
-print(f'table {len(keys)} entries, {time.time()-t0:.0f}s',flush=True)
+o=np.argsort(keys); keys=keys[o]; qid=qid[o]; qq=qq[o]; del o
+import resource
+print(f'table {len(keys)} entries, {time.time()-t0:.0f}s, maxrss {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6:.1f}GB',flush=True)
 def mob3(x,y):
     # Mobius M with M x_k ~ y_k, k=0..2 (homog). M = Ny * diag * Nx^{-1}
     def frame(p):
@@ -86,7 +87,7 @@ SH=int(sys.argv[5]) if len(sys.argv)>5 else 0; NSH=int(sys.argv[6]) if len(sys.a
 SH=int(sys.argv[5]) if len(sys.argv)>5 else 0; NSH=int(sys.argv[6]) if len(sys.argv)>6 else 1
 subA=np.array(list(itertools.combinations(range(Fa),4)))
 QP=np.array([x[0] for x in Q]); QL=np.array([x[1] for x in Q])          # (Ncov,nB,2), (Ncov,nB)
-TS=jkey(QP[qid[:,None],subB[qq]])   # (Nent,3) j-key of every table entry
+TS=np.concatenate([jkey(QP[qid[i:i+200000,None],subB[qq[i:i+200000]]]) for i in range(0,len(qid),200000)])   # (Nent,3), chunked
 def mob3v(x,y):  # batched: M x_k ~ y_k for k=0..2 ; x,y (C,3,2)
     def frame(p):
         Mt=np.stack([p[:,0],p[:,1]],-1)                      # columns p0,p1
@@ -94,12 +95,18 @@ def mob3v(x,y):  # batched: M x_k ~ y_k for k=0..2 ; x,y (C,3,2)
         return Mt*lm[:,None,:]
     return frame(y)@np.linalg.inv(frame(x))
 stats['dup_skipped']=0; stats['amb_skipped']=0; stats['amb']=0
+subA_full=subA
+CH=int(os.environ.get('CH','100000'))
 for fi,(p,q,an,aut) in enumerate(A['reps']):
-    if fi%NSH!=SH: continue
+  if fi%NSH!=SH: continue
+  for c0_ in range(0,len(subA_full),CH):
+    subA=subA_full[c0_:c0_+CH]
     pts,lab,ys=oddlist(an)
     SA=jkey(pts[subA]); kA=lcode(lab[subA])*4+SA[:,0]+1
     lo=np.searchsorted(keys,kA-EPS*4); hi=np.searchsorted(keys,kA+EPS*4,'right')
     cnt=hi-lo
+    if os.environ.get("DBG"): print("rep",fi,"chunk",c0_,"matches",int(cnt.sum()),flush=True)
+    if cnt.sum()>int(os.environ.get("MAXM","3000000")): stats["overflow"]=stats.get("overflow",0)+1; continue
     if cnt.sum()==0: continue
     R_=np.repeat(np.arange(len(kA)),cnt); E_=np.repeat(lo,cnt)+(np.arange(cnt.sum())-np.repeat(np.cumsum(cnt)-cnt,cnt))
     ok=np.linalg.norm(TS[E_]-SA[R_],axis=1)<=EPS*4; R_=R_[ok]; E_=E_[ok]
@@ -144,7 +151,7 @@ for fi,(p,q,an,aut) in enumerate(A['reps']):
         j=int((lab[ii]==ql[jj]).sum()); h=len(ii)-j; om=nA+nB-2*j-h
         hist[om]=hist.get(om,0)+1
         if om<=OMAX: hits.append((fi,qi,M[u],om,j,h,ii.copy(),jj.copy()))
-print('hist (distinct (f,q,M) found via quadruples)',hist)
+print('maxrss %.1fGB'%(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)); print('hist (distinct (f,q,M) found via quadruples)',hist)
 print('stats',stats)
 # ---- birationality test
 rng=np.random.default_rng(5)
