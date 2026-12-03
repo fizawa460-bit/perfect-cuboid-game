@@ -36,10 +36,10 @@ for t in sorted(cls):
     degs = []
     for fpoly, e in fac:
         fp = sp.Poly(fpoly, x); d = fp.degree(); degs += [d] * e
-        cf = [complex(sp.N(cc, 30)) for cc in fp.all_coeffs()]
+        cf = [mp.mpc(str(sp.re(cc).evalf(80)), str(sp.im(cc).evalf(80))) for cc in fp.all_coeffs()]
         for i, v in L:
-            vv = complex(v); val = sum(cf[k] * vv ** (d - k) for k in range(d + 1))
-            if abs(val) < 1e-12 * max(1, max(abs(cc) for cc in cf)) * max(1, abs(vv)) ** d: orbit[i] = d
+            val = mp.polyval(cf, v); scale = sum(abs(cc) * abs(v) ** (d - k) for k, cc in enumerate(cf))
+            if abs(val) < mp.mpf(10) ** -40 * scale: orbit[i] = d
     log.append((t, len(L), sorted(degs), float(sep)))
 for row in log: print(row)
 pickle.dump(orbit, open(sys.argv[1], 'wb'))
