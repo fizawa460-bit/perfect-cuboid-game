@@ -71,6 +71,10 @@ for r in cand:          # stratified: at most MAXP pairs per (j, h, f, rank)
     rank = int((r['sv'] > 1e-8 * max(1, r['sv'].max())).sum())
     grp.setdefault((r['j'], r['h'], min(f1, f2), rank), []).append(r)
 cand = [r for g in sorted(grp) for r in grp[g][:MAXP]]
+if os.environ.get('PAIRS'):          # explicit pair indices override the stratified sample
+    want = [int(x) for x in os.environ['PAIRS'].split(',')]
+    byE = {r['e']: r for r in rows}
+    cand = [byE[e] for e in want]
 print('groups', {g: len(v) for g, v in grp.items()}, 'taken', len(cand), flush=True)
 out = []
 for cnt, r in enumerate(cand):
