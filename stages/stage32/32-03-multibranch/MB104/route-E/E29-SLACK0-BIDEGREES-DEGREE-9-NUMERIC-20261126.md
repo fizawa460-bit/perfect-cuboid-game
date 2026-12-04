@@ -16,6 +16,10 @@ hp_fast), `speedup-20261118/` and `degree8-20261120/`). Logs of the final runs: 
 for (a, b) = (8, 9) or (9, 9). With E21, E22, E24, E28 and E14 A⁺: **the mixed slack (0, 0) case has no solution with
 max(a, b) ≤ 9** (numerically).
 
+**Scope (2026-12-04 audit H1, `audit-e22-e29-20261204/AUDIT-E22-E29-20261204.md`).** 次数 9 は混合型 (1,1)・(2,2)・(1,3)
+だけを探した（`search6.py`・`search7.py` の `MIXED=1`、下限 j ≥ n − 3（(a,a)）・j ≥ n_小 − 1（(a,a+1)））。他の型（(0,0) の等号面・入れ子型）は
+E03/E04・E14 A⁺ による。混合型という目標（GOAL.md）に対して結論は変わらない。次数 8 以前の当たり数とは探した範囲が違うので比べられない。
+
 | (a, b) | queries / table | \|Ω\| ≤ 4 hits | birational | core time |
 |---|---|---|---|---|
 | (8, 9) | 3,478,040 degree-9 orbit representatives / all degree-8 covers (E28 list, rebuilt) | 0 | 0 | 91 core-hours |
