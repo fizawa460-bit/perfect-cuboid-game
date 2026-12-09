@@ -127,11 +127,13 @@ if __name__=='__main__':
     covs=d['covers']
     lim=int(sys.argv[5]) if len(sys.argv)>5 else len(covs)
     import time; t0=time.time(); out=[]
+    if os.path.exists(f'o7_{name}_{DPS}.part.pkl'): out=pickle.load(open(f'o7_{name}_{DPS}.part.pkl','rb')); print('resume',len(out),flush=True)
+    st=len(out)
     with Pool(NP) as P:
-        for k,o in enumerate(P.imap(job,covs[:lim],chunksize=1)):
+        for k,o in enumerate(P.imap(job,covs[st:lim],chunksize=1)):
             out.append(o)
-            if k%10==0: print('done',k+1,round(time.time()-t0),'s',flush=True)
-            if k%100==99: pickle.dump(out,open(f'o7_{name}_{DPS}.part.pkl','wb'))
+            if k%10==0: print('done',st+k+1,round(time.time()-t0),'s',flush=True)
+            if (st+k)%100==99: pickle.dump(out,open(f'o7_{name}_{DPS}.part.pkl','wb'))
     from collections import Counter
     print(name,Counter((o[0] if o else 'none') for o in out),flush=True)
     pickle.dump(out,open(f'o7_{name}_{DPS}.pkl','wb'))
