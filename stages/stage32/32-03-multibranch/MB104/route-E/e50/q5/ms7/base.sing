@@ -1,0 +1,12 @@
+LIB "elim.lib";
+ring R=(7),(x,r,c0,c1,c2,b,m,n,z),dp; 
+proc lcx(poly f) { matrix Cc=coeffs(f,x); return(Cc[nrows(Cc),1]); }
+proc degx(poly f) { if(f==0){return(-1);} return(deg(f,intvec(1,0:8))); }
+proc remm(poly f, poly g) { int dg=degx(g); while(degx(f)>=dg) { f=f-lcx(f)*x^(degx(f)-dg)*g; } return(f); }
+proc quom(poly f, poly g) { int dg=degx(g); poly qq=0; poly t; while(degx(f)>=dg) { t=lcx(f)*x^(degx(f)-dg); qq=qq+t; f=f-t*g; } return(qq); }
+poly L=2; poly C=x3+c2*x2+c1*x+c0; poly P=(x-r)*C^2; poly Q=x*(x-b)^2; poly M=x2+m*x+n;
+poly W=diff(P,x)*Q-P*diff(Q,x);
+poly Rr=quom(W,C*(x-b)); Rr=Rr/lcx(Rr);
+poly E=quom(Rr,M);
+ideal Eq; matrix Cc;
+Cc=coeffs(remm(Rr,M),x); int k; for(k=1;k<=nrows(Cc);k++){Eq=Eq+Cc[k,1];}

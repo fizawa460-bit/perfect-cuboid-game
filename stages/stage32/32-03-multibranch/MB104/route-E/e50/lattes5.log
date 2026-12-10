@@ -1,0 +1,14 @@
+primes above 5: [[-2, 1]~, [2, 1]~]
+alpha=2+(1)i: deg [5, 4]
+  L = (4/25*t + 3/25)*x^5 + (-4/5*t + 2/5)*x^3 - x  /  x^4 + (4/5*t - 2/5)*x^2 + (-4/25*t - 3/25)
+  disc_x(n - T d) = [T - 1, 2; T, 2; T + 1, 2; 2642*t + 6469, 1]
+  c = 0  v at P5[1],P5[2]: [+oo, +oo]
+Traceback (most recent call last):
+  File "/home/user/perfect-cuboid-game/stages/stage32/32-03-multibranch/MB104/route-E/e50/lattes5.py", line 16, in <module>
+    print('   reduction mod P5[%d]:'%j, pari('nfmodpr(K,lift(nn),mp)'),' / ',pari('nfmodpr(K,lift(dd),mp)'))
+                                        ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cypari2/pari_instance.pyx", line 837, in cypari2.pari_instance.Pari.__call__
+  File "cypari2/gen.pyx", line 4790, in cypari2.gen.objtogen
+  File "cypari2/convert.pyx", line 545, in cypari2.convert.PyObject_AsGEN
+  File "cypari2/handle_error.pyx", line 218, in cypari2.handle_error._pari_err_handle
+cypari2.handle_error.PariError: nfmodpr: inconsistent variables in poltobasis, x != t
