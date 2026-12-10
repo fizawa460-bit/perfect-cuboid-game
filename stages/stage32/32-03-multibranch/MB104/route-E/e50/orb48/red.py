@@ -1,0 +1,6 @@
+import cypari2,time; pari=cypari2.Pari(); pari.allocatemem(12*10**9)
+P=pari(open('/mnt/project-files/deg7poly/poly7_022233_f48.gp').read())
+t=time.time(); R=pari.polredbest(P); print('polredbest',time.time()-t,flush=True)
+open('e50/orb48/red48.gp','w').write(str(R)); print(str(R)[:3000],flush=True)
+D=pari.poldisc(R); print('disc digits',len(str(D)),flush=True)
+fa=pari.factor(D,10**6); print('disc partial factor',fa,flush=True)
