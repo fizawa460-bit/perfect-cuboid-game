@@ -1,0 +1,16 @@
+import cypari2; pari=cypari2.Pari()
+pari('K=nfinit(t^2+1); P5=idealprimedec(K,5)')
+print('primes above 5:', pari('[P5[1].gen[2], P5[2].gen[2]]'))
+for s in [1,-1]:
+    pari(f's={s}; w=Mod(t,t^2+1)')
+    pari('x2=(x^2+1)^2/(4*(x^3-x)); h=(3*x^2-1)*(x-x2)/(2*(x^3-x))-1; x3=(x^3-x)*(h+s*w)^2/(x2+x)^2-x2+x')
+    pari('nn=numerator(x3); dd=denominator(x3); nn=nn/pollead(dd); dd=dd/pollead(dd)')
+    print('alpha=2+(%d)i: deg'%s, pari('[poldegree(nn),poldegree(dd)]'))
+    print('  L =',pari('lift(nn)'),' / ',pari('lift(dd)'))
+    pari('DS=poldisc(nn-T*dd,x)')
+    print('  disc_x(n - T d) =',pari('factor(lift(DS))'))
+    pari('c=lift(polcoef(DS,poldegree(DS,T),T)); c=subst(c,T,0)')
+    print('  c =',pari('c'),' v at P5[1],P5[2]:',pari('[nfeltval(K,c,P5[1]), nfeltval(K,c,P5[2])]'))
+    for j in [1,2]:
+        pari(f'mp=nfmodprinit(K,P5[{j}])')
+        print('   reduction mod P5[%d]:'%j, pari('nfmodpr(K,lift(nn),mp)'),' / ',pari('nfmodpr(K,lift(dd),mp)'))
