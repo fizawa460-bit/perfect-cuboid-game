@@ -123,3 +123,30 @@ RECEIVER_CREDIT=false
 PERFECT_CUBOID_EXISTENCE_CLAIM=false
 PERFECT_CUBOID_NONEXISTENCE_CLAIM=false
 ```
+
+## Addendum 2026-12-10 — low-genus leaf evidence as 32-02 disposal evidence (degrees ≤ 16)
+
+Status: owner-decision addendum (2026-12-10). This addendum is an operational/semantic clarification in the same category as the PR #1418 guardrails above: it does **not** alter the audited finite target or receiver semantics of PR #1339, does **not** change any firewall flag above, and does **not** discharge `R29-LG2` or `R29-LG2-EFF`. It records a correspondence that the pre-existing documents left unwritten, which had made the audited low-degree geometry invisible to the 32-02 closing rule.
+
+### The correspondence
+
+The fixed-degree low-genus leaves — `management/d8-low-genus` (#1844), `management/d10-low-genus` (#1845), `management/d12-d16-low-genus` R2 (#1852), and `management/d16-all-classes` — dispose, for every class representative in their enumeration inventory at degrees `d = 8, 10, 12, 14, 16`, the integral members of that class (degree `<= 6` is the Stoll–Testa classification). Where a 32-01 survivor class is represented in a leaf inventory, the leaf's per-class disposal is 32-02 disposal evidence for that class, with the following status correspondence to the three audited statuses of ROADMAP §32-02-L:
+
+- **h⁰_p = 0 at the leaf's prime.** By semicontinuity `h⁰_0 = 0`: the class has no member in characteristic 0. This is exactly the content of `INEFFECTIVE_PROVED`, and the computation is an exact linear-system computation of a kind §32-02-L allows as evidence.
+- **Lemma K branch (h⁰ = 1, unique member supported on the known curve configuration).** The leaf exhibits the characteristic-0 member explicitly as a reducible divisor supported on known curves. Such a class is recorded as `EXPLICIT_EFFECTIVE_CARRIER`, with the exhibited divisor as the carrier and its integrality status recorded as reducible / supported on the known configuration, as §32-02-L requires for every explicit carrier. (No earlier document fixed this assignment; this addendum fixes it.)
+- **Genus-bound branch.** Where a leaf disposal rests only on the conclusion that every integral member has geometric genus `>= 2` (for example a Lemma G lower bound), it does **not** by itself determine an effectivity status: it records no characteristic-0 member classification for the class. Such a disposal must not be mechanically converted into one of the three §32-02-L statuses; the class's status is assigned only when member-level evidence of one of the two kinds above, or other §32-02-L evidence, is available.
+
+Scope: the correspondence applies to survivor classes represented in the leaf inventories (split enumeration at the stated degrees; an integral curve satisfies `e <= 6*min(n1, n2) <= 3d`, which bounds the leaf inventory). It is a statement about 32-02 effectivity disposal only; it does not touch the separate multibranch ledger `R29-LG2-MB` (32-03).
+
+### Factual state at degrees ≤ 16
+
+The geometric exclusion at degrees `<= 16` is established and reading-audit PASS: there is no integral curve of degree `<= 16` and geometric genus `<= 1` on S̃ except the known ones (the leaf CONTRACTs cited above). Formal discharge of the degree `<= 16` rows under the §32-02 close criterion nevertheless remains outstanding, for two reasons that are both census-side, not leaf-side:
+
+1. The 32-01 census is incomplete, so no final survivor ledger exists yet to which per-class statuses could be attached (`FULL_D176_D192_NUMERICAL_ORBIT_CENSUS=false`). The rows cannot be formally discharged before the population they range over exists.
+2. The (genus, degree) rows range over e-layers beyond the leaf inventory bound (row e up to `floor(19d/5)`, about `3.8d`; leaf inventory up to `3d`). No integral curve lies in the outer layers, but the row predicate is effectivity of classes, not existence of integral curves; whether survivor classes exist in the outer layers is unconfirmed until the census reaches them.
+
+Accordingly `R29-LG2=NOT_DISCHARGED` and `R29_LG2_EFF=NOT_DISCHARGED` remain in force. What this addendum removes is only the false impression that the degree `<= 16` geometry is missing or unproven: it is proved and audited; the open items are the census and the outer-layer confirmation, both owned by 32-01.
+
+### Prospective rule for degree 18
+
+A degree-18 low-genus leaf, once complete and reading-audit PASS in the same form as the degree `<= 16` leaves, receives the same correspondence above, without a further definitional decision being required at that time.

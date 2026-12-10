@@ -225,6 +225,8 @@ R29_LG2_EFF=DISCHARGED
 
 If some finite classes remain undecided after all exact current methods are exhausted, replace `R29-LG2-EFF` by the smallest explicit Class-2 effectivity leaf; do not claim closure.
 
+> **Note (addendum, 2026-12-10).** For degrees ≤ 16, audited low-genus leaf evidence (`management/d8-low-genus`, `management/d10-low-genus`, `management/d12-d16-low-genus`, `management/d16-all-classes`) counts as disposal evidence under this section for survivor classes represented in the leaf inventories, with the per-class status correspondence recorded in `GOAL_AND_STOP_CONTRACT.md`, section "Addendum 2026-12-10". The geometric exclusion at degrees ≤ 16 is proved and reading-audit PASS; formal discharge under the close criterion above still awaits the completed 32-01 census (see the addendum for the two census-side open items). This note adds a cross-reference only; it does not change the close criterion.
+
 ---
 
 ### 32-03-L — multibranch-at-node carrier ledger
