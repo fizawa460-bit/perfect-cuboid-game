@@ -226,6 +226,8 @@ R29_LG2_EFF=DISCHARGED
 If some finite classes remain undecided after all exact current methods are exhausted, replace `R29-LG2-EFF` by the smallest explicit Class-2 effectivity leaf; do not claim closure.
 
 > **Note (addendum, 2026-12-10).** For degrees ≤ 16, audited low-genus leaf evidence (`management/d8-low-genus`, `management/d10-low-genus`, `management/d12-d16-low-genus`, `management/d16-all-classes`) counts as disposal evidence under this section for survivor classes represented in the leaf inventories, with the per-class status correspondence recorded in `GOAL_AND_STOP_CONTRACT.md`, section "Addendum 2026-12-10". The geometric exclusion at degrees ≤ 16 is proved and reading-audit PASS; formal discharge under the close criterion above still awaits the completed 32-01 census (see the addendum for the two census-side open items). This note adds a cross-reference only; it does not change the close criterion.
+>
+> **Note (addendum, 2026-12-14).** The degree-18 unibranch leaf `management/d18-unibranch` is placed in the same form: disposal complete, OPEN 0, reading audit items 1, 3, 5–11 pass and item 2 resolved 2026-12-14, with item 4 (δ-accounting premises; fibre length `= Σλ_p`) awaiting one author confirmation. Under the prospective rule in `GOAL_AND_STOP_CONTRACT.md`, section "Addendum 2026-12-14", the same per-class status correspondence extends to survivor classes represented in its inventory once that confirmation is recorded; until then it does not yet stand at the degree ≤ 16 level. Unibranch scope only; formal discharge still awaits the completed 32-01 census. This note adds a cross-reference only; it does not change the close criterion.
 
 ---
 

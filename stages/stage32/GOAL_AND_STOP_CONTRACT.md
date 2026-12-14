@@ -150,3 +150,11 @@ Accordingly `R29-LG2=NOT_DISCHARGED` and `R29_LG2_EFF=NOT_DISCHARGED` remain in 
 ### Prospective rule for degree 18
 
 A degree-18 low-genus leaf, once complete and reading-audit PASS in the same form as the degree `<= 16` leaves, receives the same correspondence above, without a further definitional decision being required at that time.
+
+## Addendum 2026-12-14 — degree-18 unibranch leaf placed; correspondence conditional on audit item 4
+
+Status: owner-decision addendum (2026-12-14), same category and limits as the 2026-12-10 addendum above: it does not alter the audited finite target or receiver semantics, does not change any firewall flag, and does not discharge `R29-LG2` or `R29-LG2-EFF`.
+
+The degree-18 fixed-degree leaf in unibranch scope, `management/d18-unibranch`, is placed in the same package form as `management/d16-all-classes`. Its disposal is complete, OPEN 0: every integral unibranch non-exceptional curve `C` on the resolved cuboid surface with `K·C = 18` has geometric genus `>= 2` (PAPER §§3–6 of the leaf). The reading audit of 2026-12-13 passed items 1, 3, 5–11; item 2 (the `h⁰ = 1` containment layer, 8,221 classes originally closed by an inference R2 had recorded as wrong-direction M1′) was resolved by an additional d16-style disposal on 2026-12-14, all 8,221 classes determined and closed with no cap-hit. Item 4 (δ-accounting premises) has one author confirmation pending: the identification of the critical scheme's fibre length with `Σλ_p` is an existing premise of the extbound device without an independent proof in the records.
+
+Accordingly, under the prospective rule above, the status correspondence of the 2026-12-10 addendum extends to survivor classes represented in the `management/d18-unibranch` inventory **once that item-4 confirmation is recorded**; until then the leaf is disposal-complete and audit-pending on item 4, and does not yet stand at the degree `<= 16` level. Scope limits are as for the degree `<= 16` leaves: unibranch scope only (multibranch-only classes at `d = 18` were separated to 32-03 and parked, 32R-82, zero credit; the separate multibranch ledger `R29-LG2-MB` is untouched), no ledger row is discharged by this leaf, and formal row processing still awaits the completed 32-01 census.
