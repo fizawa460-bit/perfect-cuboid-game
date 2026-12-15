@@ -1,0 +1,224 @@
+LIB "primdec.lib"; LIB "elim.lib"; LIB "normal.lib";
+ring R = 10009,(a1,a2,a3,b1,b2,b3,c),dp; number z = 792;
+ideal S = a1^2+a2^2-b3^2, a2^2+a3^2-b1^2, a1^2+a3^2-b2^2, a1^2+a2^2+a3^2-c^2;
+ideal G8 = std(S + ideal(a1,a2+(-1)*b3,a3+(-1)*b2,b1+(-1)*c));
+def SATR8 = sat(std(S + G8^2), std(S + ideal(a1*a2*a3*b1*b2*b3*c)));
+ideal G8p; if (typeof(SATR8) == "list") { G8p = SATR8[1]; } else { G8p = SATR8; }
+if (size(reduce(S, std(G8p))) != 0) { "ERROR: saturated ideal does not contain S"; quit; }
+ideal N95 = std(S + ideal(b3,b2+c,b1-c,a3+c,a2,a1)^1);
+ideal N100 = std(S + ideal(b3,b2-c,b1-c,a3-c,a2,a1)^1);
+ideal N103 = std(S + ideal(b3+c,b2,b1-c,a3,a2+c,a1)^1);
+ideal N108 = std(S + ideal(b3-c,b2,b1-c,a3,a2-c,a1)^1);
+ideal N109 = std(S + ideal(b3+c,b2+c,b1,a3,a2,a1+c)^1);
+ideal N112 = std(S + ideal(b3-c,b2-c,b1,a3,a2,a1+c)^1);
+ideal N121 = std(S + ideal(c,b2+(z^2)*b3,b1,a3-b2,a2-b3,a1)^1);
+ideal N124 = std(S + ideal(c,b2+(-z^2)*b3,b1,a3-b2,a2-b3,a1)^1);
+ideal N126 = std(S + ideal(c,b2,b1+(-z^2)*b3,a3+b1,a2,a1+b3)^1);
+ideal N132 = std(S + ideal(c,b2,b1+(-z^2)*b3,a3-b1,a2,a1-b3)^1);
+ideal N135 = std(S + ideal(c,b3,b1+(z^2)*b2,a3,a2+b1,a1+b2)^1);
+ideal N137 = std(S + ideal(c,b3,b1+(z^2)*b2,a3,a2-b1,a1-b2)^1);
+ideal Iall = intersect(G8p,N95,N100,N103,N108,N109,N112,N121,N124,N126,N132,N135,N137); Iall = std(Iall);
+int mm = 1; int q; int r; int t;
+ideal Lsys; t = 0;
+for (q = 1; q <= ncols(Iall); q++) { if (Iall[q] != 0) { if (deg(Iall[q]) <= mm) { if (deg(Iall[q]) == mm) { t++; Lsys[t] = Iall[q]; } else { ideal U = maxideal(mm - deg(Iall[q])); for (r = 1; r <= ncols(U); r++) { t++; Lsys[t] = U[r] * Iall[q]; } kill U; } } } }
+int dimI = 0; if (size(Lsys) > 0) { matrix CL = coeffs(Lsys, maxideal(mm)); dimI = rank(CL); }
+ideal Sd; t = 0; for (q = 1; q <= ncols(S); q++) { if (deg(S[q]) <= mm) { if (deg(S[q]) == mm) { t++; Sd[t] = S[q]; } else { ideal U = maxideal(mm - deg(S[q])); for (r = 1; r <= ncols(U); r++) { t++; Sd[t] = U[r] * S[q]; } kill U; } } }
+int dimS = 0; if (size(Sd) > 0) { matrix CS = coeffs(Sd, maxideal(mm)); dimS = rank(CS); }
+"H0 (dimension of the linear system |mK - D|, i.e. h0):", dimI - dimS;
+ideal SS = std(S); "H0 check (Hilbert function):", size(kbase(SS, mm)) - size(kbase(Iall, mm));
+ideal B = std(S + Lsys);
+"base locus: dim", dim(B), " degree", mult(B);
+ideal Dc = G8; Dc = std(Dc);
+def LL = sat(B, Dc); ideal Bp; if (typeof(LL) == "list") { Bp = std(LL[1]); } else { Bp = std(LL); } kill LL;
+"base locus outside D's curves: dim", dim(Bp), " degree", mult(Bp);
+
+LIB "sing.lib"; LIB "normal.lib"; LIB "primdec.lib";
+"residual: dim", dim(Bp), " hilbPoly", hilbPoly(Bp);
+
+int hit = 0;
+ideal Q1 = std(S + ideal(a1,a2+(1)*b3,a3+(1)*b2,b1+(1)*c));
+if (size(reduce(Bp, Q1)) == 0) { "residual contains known curve", 1; ideal Bq = sat(Bp, Q1); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q2 = std(S + ideal(a1,a2+(1)*b3,a3+(1)*b2,b1+(-1)*c));
+if (size(reduce(Bp, Q2)) == 0) { "residual contains known curve", 2; ideal Bq = sat(Bp, Q2); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q3 = std(S + ideal(a1,a2+(1)*b3,a3+(-1)*b2,b1+(1)*c));
+if (size(reduce(Bp, Q3)) == 0) { "residual contains known curve", 3; ideal Bq = sat(Bp, Q3); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q4 = std(S + ideal(a1,a2+(1)*b3,a3+(-1)*b2,b1+(-1)*c));
+if (size(reduce(Bp, Q4)) == 0) { "residual contains known curve", 4; ideal Bq = sat(Bp, Q4); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q5 = std(S + ideal(a1,a2+(-1)*b3,a3+(1)*b2,b1+(1)*c));
+if (size(reduce(Bp, Q5)) == 0) { "residual contains known curve", 5; ideal Bq = sat(Bp, Q5); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q6 = std(S + ideal(a1,a2+(-1)*b3,a3+(1)*b2,b1+(-1)*c));
+if (size(reduce(Bp, Q6)) == 0) { "residual contains known curve", 6; ideal Bq = sat(Bp, Q6); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q7 = std(S + ideal(a1,a2+(-1)*b3,a3+(-1)*b2,b1+(1)*c));
+if (size(reduce(Bp, Q7)) == 0) { "residual contains known curve", 7; ideal Bq = sat(Bp, Q7); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q8 = std(S + ideal(a1,a2+(-1)*b3,a3+(-1)*b2,b1+(-1)*c));
+if (size(reduce(Bp, Q8)) == 0) { "residual contains known curve", 8; ideal Bq = sat(Bp, Q8); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q9 = std(S + ideal(a2,a3+(1)*b1,a1+(1)*b3,b2+(1)*c));
+if (size(reduce(Bp, Q9)) == 0) { "residual contains known curve", 9; ideal Bq = sat(Bp, Q9); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q10 = std(S + ideal(a2,a3+(1)*b1,a1+(1)*b3,b2+(-1)*c));
+if (size(reduce(Bp, Q10)) == 0) { "residual contains known curve", 10; ideal Bq = sat(Bp, Q10); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q11 = std(S + ideal(a2,a3+(1)*b1,a1+(-1)*b3,b2+(1)*c));
+if (size(reduce(Bp, Q11)) == 0) { "residual contains known curve", 11; ideal Bq = sat(Bp, Q11); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q12 = std(S + ideal(a2,a3+(1)*b1,a1+(-1)*b3,b2+(-1)*c));
+if (size(reduce(Bp, Q12)) == 0) { "residual contains known curve", 12; ideal Bq = sat(Bp, Q12); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q13 = std(S + ideal(a2,a3+(-1)*b1,a1+(1)*b3,b2+(1)*c));
+if (size(reduce(Bp, Q13)) == 0) { "residual contains known curve", 13; ideal Bq = sat(Bp, Q13); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q14 = std(S + ideal(a2,a3+(-1)*b1,a1+(1)*b3,b2+(-1)*c));
+if (size(reduce(Bp, Q14)) == 0) { "residual contains known curve", 14; ideal Bq = sat(Bp, Q14); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q15 = std(S + ideal(a2,a3+(-1)*b1,a1+(-1)*b3,b2+(1)*c));
+if (size(reduce(Bp, Q15)) == 0) { "residual contains known curve", 15; ideal Bq = sat(Bp, Q15); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q16 = std(S + ideal(a2,a3+(-1)*b1,a1+(-1)*b3,b2+(-1)*c));
+if (size(reduce(Bp, Q16)) == 0) { "residual contains known curve", 16; ideal Bq = sat(Bp, Q16); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q17 = std(S + ideal(a3,a1+(1)*b2,a2+(1)*b1,b3+(1)*c));
+if (size(reduce(Bp, Q17)) == 0) { "residual contains known curve", 17; ideal Bq = sat(Bp, Q17); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q18 = std(S + ideal(a3,a1+(1)*b2,a2+(1)*b1,b3+(-1)*c));
+if (size(reduce(Bp, Q18)) == 0) { "residual contains known curve", 18; ideal Bq = sat(Bp, Q18); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q19 = std(S + ideal(a3,a1+(1)*b2,a2+(-1)*b1,b3+(1)*c));
+if (size(reduce(Bp, Q19)) == 0) { "residual contains known curve", 19; ideal Bq = sat(Bp, Q19); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q20 = std(S + ideal(a3,a1+(1)*b2,a2+(-1)*b1,b3+(-1)*c));
+if (size(reduce(Bp, Q20)) == 0) { "residual contains known curve", 20; ideal Bq = sat(Bp, Q20); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q21 = std(S + ideal(a3,a1+(-1)*b2,a2+(1)*b1,b3+(1)*c));
+if (size(reduce(Bp, Q21)) == 0) { "residual contains known curve", 21; ideal Bq = sat(Bp, Q21); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q22 = std(S + ideal(a3,a1+(-1)*b2,a2+(1)*b1,b3+(-1)*c));
+if (size(reduce(Bp, Q22)) == 0) { "residual contains known curve", 22; ideal Bq = sat(Bp, Q22); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q23 = std(S + ideal(a3,a1+(-1)*b2,a2+(-1)*b1,b3+(1)*c));
+if (size(reduce(Bp, Q23)) == 0) { "residual contains known curve", 23; ideal Bq = sat(Bp, Q23); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q24 = std(S + ideal(a3,a1+(-1)*b2,a2+(-1)*b1,b3+(-1)*c));
+if (size(reduce(Bp, Q24)) == 0) { "residual contains known curve", 24; ideal Bq = sat(Bp, Q24); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q25 = std(S + ideal(c,(z^2)*a1+(1)*b1,(z^2)*a2+(1)*b2,(z^2)*a3+(1)*b3));
+if (size(reduce(Bp, Q25)) == 0) { "residual contains known curve", 25; ideal Bq = sat(Bp, Q25); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q26 = std(S + ideal(c,(z^2)*a1+(-1)*b1,(z^2)*a2+(1)*b2,(z^2)*a3+(1)*b3));
+if (size(reduce(Bp, Q26)) == 0) { "residual contains known curve", 26; ideal Bq = sat(Bp, Q26); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q27 = std(S + ideal(c,(z^2)*a1+(1)*b1,(z^2)*a2+(-1)*b2,(z^2)*a3+(1)*b3));
+if (size(reduce(Bp, Q27)) == 0) { "residual contains known curve", 27; ideal Bq = sat(Bp, Q27); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q28 = std(S + ideal(c,(z^2)*a1+(-1)*b1,(z^2)*a2+(-1)*b2,(z^2)*a3+(1)*b3));
+if (size(reduce(Bp, Q28)) == 0) { "residual contains known curve", 28; ideal Bq = sat(Bp, Q28); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q29 = std(S + ideal(c,(z^2)*a1+(1)*b1,(z^2)*a2+(1)*b2,(z^2)*a3+(-1)*b3));
+if (size(reduce(Bp, Q29)) == 0) { "residual contains known curve", 29; ideal Bq = sat(Bp, Q29); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q30 = std(S + ideal(c,(z^2)*a1+(-1)*b1,(z^2)*a2+(1)*b2,(z^2)*a3+(-1)*b3));
+if (size(reduce(Bp, Q30)) == 0) { "residual contains known curve", 30; ideal Bq = sat(Bp, Q30); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q31 = std(S + ideal(c,(z^2)*a1+(1)*b1,(z^2)*a2+(-1)*b2,(z^2)*a3+(-1)*b3));
+if (size(reduce(Bp, Q31)) == 0) { "residual contains known curve", 31; ideal Bq = sat(Bp, Q31); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q32 = std(S + ideal(c,(z^2)*a1+(-1)*b1,(z^2)*a2+(-1)*b2,(z^2)*a3+(-1)*b3));
+if (size(reduce(Bp, Q32)) == 0) { "residual contains known curve", 32; ideal Bq = sat(Bp, Q32); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q33 = std(S + ideal(b1,(z^2)*a2+(1)*a3,a1+(1)*c));
+if (size(reduce(Bp, Q33)) == 0) { "residual contains known curve", 33; ideal Bq = sat(Bp, Q33); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q34 = std(S + ideal(b1,(z^2)*a2+(1)*a3,a1+(-1)*c));
+if (size(reduce(Bp, Q34)) == 0) { "residual contains known curve", 34; ideal Bq = sat(Bp, Q34); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q35 = std(S + ideal(b1,(z^2)*a2+(-1)*a3,a1+(1)*c));
+if (size(reduce(Bp, Q35)) == 0) { "residual contains known curve", 35; ideal Bq = sat(Bp, Q35); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q36 = std(S + ideal(b1,(z^2)*a2+(-1)*a3,a1+(-1)*c));
+if (size(reduce(Bp, Q36)) == 0) { "residual contains known curve", 36; ideal Bq = sat(Bp, Q36); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q37 = std(S + ideal(b2,(z^2)*a3+(1)*a1,a2+(1)*c));
+if (size(reduce(Bp, Q37)) == 0) { "residual contains known curve", 37; ideal Bq = sat(Bp, Q37); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q38 = std(S + ideal(b2,(z^2)*a3+(1)*a1,a2+(-1)*c));
+if (size(reduce(Bp, Q38)) == 0) { "residual contains known curve", 38; ideal Bq = sat(Bp, Q38); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q39 = std(S + ideal(b2,(z^2)*a3+(-1)*a1,a2+(1)*c));
+if (size(reduce(Bp, Q39)) == 0) { "residual contains known curve", 39; ideal Bq = sat(Bp, Q39); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q40 = std(S + ideal(b2,(z^2)*a3+(-1)*a1,a2+(-1)*c));
+if (size(reduce(Bp, Q40)) == 0) { "residual contains known curve", 40; ideal Bq = sat(Bp, Q40); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q41 = std(S + ideal(b3,(z^2)*a1+(1)*a2,a3+(1)*c));
+if (size(reduce(Bp, Q41)) == 0) { "residual contains known curve", 41; ideal Bq = sat(Bp, Q41); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q42 = std(S + ideal(b3,(z^2)*a1+(1)*a2,a3+(-1)*c));
+if (size(reduce(Bp, Q42)) == 0) { "residual contains known curve", 42; ideal Bq = sat(Bp, Q42); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q43 = std(S + ideal(b3,(z^2)*a1+(-1)*a2,a3+(1)*c));
+if (size(reduce(Bp, Q43)) == 0) { "residual contains known curve", 43; ideal Bq = sat(Bp, Q43); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q44 = std(S + ideal(b3,(z^2)*a1+(-1)*a2,a3+(-1)*c));
+if (size(reduce(Bp, Q44)) == 0) { "residual contains known curve", 44; ideal Bq = sat(Bp, Q44); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q45 = std(S + ideal(a1+(1)*a2,(z-z^3)*a1+(1)*b3,b1+(1)*b2));
+if (size(reduce(Bp, Q45)) == 0) { "residual contains known curve", 45; ideal Bq = sat(Bp, Q45); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q46 = std(S + ideal(a1+(1)*a2,(z-z^3)*a1+(1)*b3,b1+(-1)*b2));
+if (size(reduce(Bp, Q46)) == 0) { "residual contains known curve", 46; ideal Bq = sat(Bp, Q46); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q47 = std(S + ideal(a1+(1)*a2,(z-z^3)*a1+(-1)*b3,b1+(1)*b2));
+if (size(reduce(Bp, Q47)) == 0) { "residual contains known curve", 47; ideal Bq = sat(Bp, Q47); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q48 = std(S + ideal(a1+(1)*a2,(z-z^3)*a1+(-1)*b3,b1+(-1)*b2));
+if (size(reduce(Bp, Q48)) == 0) { "residual contains known curve", 48; ideal Bq = sat(Bp, Q48); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q49 = std(S + ideal(a1+(-1)*a2,(z-z^3)*a1+(1)*b3,b1+(1)*b2));
+if (size(reduce(Bp, Q49)) == 0) { "residual contains known curve", 49; ideal Bq = sat(Bp, Q49); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q50 = std(S + ideal(a1+(-1)*a2,(z-z^3)*a1+(1)*b3,b1+(-1)*b2));
+if (size(reduce(Bp, Q50)) == 0) { "residual contains known curve", 50; ideal Bq = sat(Bp, Q50); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q51 = std(S + ideal(a1+(-1)*a2,(z-z^3)*a1+(-1)*b3,b1+(1)*b2));
+if (size(reduce(Bp, Q51)) == 0) { "residual contains known curve", 51; ideal Bq = sat(Bp, Q51); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q52 = std(S + ideal(a1+(-1)*a2,(z-z^3)*a1+(-1)*b3,b1+(-1)*b2));
+if (size(reduce(Bp, Q52)) == 0) { "residual contains known curve", 52; ideal Bq = sat(Bp, Q52); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q53 = std(S + ideal(a2+(1)*a3,(z-z^3)*a2+(1)*b1,b2+(1)*b3));
+if (size(reduce(Bp, Q53)) == 0) { "residual contains known curve", 53; ideal Bq = sat(Bp, Q53); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q54 = std(S + ideal(a2+(1)*a3,(z-z^3)*a2+(1)*b1,b2+(-1)*b3));
+if (size(reduce(Bp, Q54)) == 0) { "residual contains known curve", 54; ideal Bq = sat(Bp, Q54); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q55 = std(S + ideal(a2+(1)*a3,(z-z^3)*a2+(-1)*b1,b2+(1)*b3));
+if (size(reduce(Bp, Q55)) == 0) { "residual contains known curve", 55; ideal Bq = sat(Bp, Q55); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q56 = std(S + ideal(a2+(1)*a3,(z-z^3)*a2+(-1)*b1,b2+(-1)*b3));
+if (size(reduce(Bp, Q56)) == 0) { "residual contains known curve", 56; ideal Bq = sat(Bp, Q56); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q57 = std(S + ideal(a2+(-1)*a3,(z-z^3)*a2+(1)*b1,b2+(1)*b3));
+if (size(reduce(Bp, Q57)) == 0) { "residual contains known curve", 57; ideal Bq = sat(Bp, Q57); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q58 = std(S + ideal(a2+(-1)*a3,(z-z^3)*a2+(1)*b1,b2+(-1)*b3));
+if (size(reduce(Bp, Q58)) == 0) { "residual contains known curve", 58; ideal Bq = sat(Bp, Q58); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q59 = std(S + ideal(a2+(-1)*a3,(z-z^3)*a2+(-1)*b1,b2+(1)*b3));
+if (size(reduce(Bp, Q59)) == 0) { "residual contains known curve", 59; ideal Bq = sat(Bp, Q59); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q60 = std(S + ideal(a2+(-1)*a3,(z-z^3)*a2+(-1)*b1,b2+(-1)*b3));
+if (size(reduce(Bp, Q60)) == 0) { "residual contains known curve", 60; ideal Bq = sat(Bp, Q60); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q61 = std(S + ideal(a3+(1)*a1,(z-z^3)*a3+(1)*b2,b3+(1)*b1));
+if (size(reduce(Bp, Q61)) == 0) { "residual contains known curve", 61; ideal Bq = sat(Bp, Q61); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q62 = std(S + ideal(a3+(1)*a1,(z-z^3)*a3+(1)*b2,b3+(-1)*b1));
+if (size(reduce(Bp, Q62)) == 0) { "residual contains known curve", 62; ideal Bq = sat(Bp, Q62); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q63 = std(S + ideal(a3+(1)*a1,(z-z^3)*a3+(-1)*b2,b3+(1)*b1));
+if (size(reduce(Bp, Q63)) == 0) { "residual contains known curve", 63; ideal Bq = sat(Bp, Q63); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q64 = std(S + ideal(a3+(1)*a1,(z-z^3)*a3+(-1)*b2,b3+(-1)*b1));
+if (size(reduce(Bp, Q64)) == 0) { "residual contains known curve", 64; ideal Bq = sat(Bp, Q64); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q65 = std(S + ideal(a3+(-1)*a1,(z-z^3)*a3+(1)*b2,b3+(1)*b1));
+if (size(reduce(Bp, Q65)) == 0) { "residual contains known curve", 65; ideal Bq = sat(Bp, Q65); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q66 = std(S + ideal(a3+(-1)*a1,(z-z^3)*a3+(1)*b2,b3+(-1)*b1));
+if (size(reduce(Bp, Q66)) == 0) { "residual contains known curve", 66; ideal Bq = sat(Bp, Q66); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q67 = std(S + ideal(a3+(-1)*a1,(z-z^3)*a3+(-1)*b2,b3+(1)*b1));
+if (size(reduce(Bp, Q67)) == 0) { "residual contains known curve", 67; ideal Bq = sat(Bp, Q67); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q68 = std(S + ideal(a3+(-1)*a1,(z-z^3)*a3+(-1)*b2,b3+(-1)*b1));
+if (size(reduce(Bp, Q68)) == 0) { "residual contains known curve", 68; ideal Bq = sat(Bp, Q68); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q69 = std(S + ideal((z^2)*a1+(1)*c,(z^2)*b2+(1)*b3,(z^2)*(z-z^3)*a1+(1)*b1));
+if (size(reduce(Bp, Q69)) == 0) { "residual contains known curve", 69; ideal Bq = sat(Bp, Q69); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q70 = std(S + ideal((z^2)*a1+(-1)*c,(z^2)*b2+(1)*b3,(z^2)*(z-z^3)*a1+(1)*b1));
+if (size(reduce(Bp, Q70)) == 0) { "residual contains known curve", 70; ideal Bq = sat(Bp, Q70); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q71 = std(S + ideal((z^2)*a1+(1)*c,(z^2)*b2+(-1)*b3,(z^2)*(z-z^3)*a1+(1)*b1));
+if (size(reduce(Bp, Q71)) == 0) { "residual contains known curve", 71; ideal Bq = sat(Bp, Q71); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q72 = std(S + ideal((z^2)*a1+(-1)*c,(z^2)*b2+(-1)*b3,(z^2)*(z-z^3)*a1+(1)*b1));
+if (size(reduce(Bp, Q72)) == 0) { "residual contains known curve", 72; ideal Bq = sat(Bp, Q72); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q73 = std(S + ideal((z^2)*a1+(1)*c,(z^2)*b2+(1)*b3,(z^2)*(z-z^3)*a1+(-1)*b1));
+if (size(reduce(Bp, Q73)) == 0) { "residual contains known curve", 73; ideal Bq = sat(Bp, Q73); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q74 = std(S + ideal((z^2)*a1+(-1)*c,(z^2)*b2+(1)*b3,(z^2)*(z-z^3)*a1+(-1)*b1));
+if (size(reduce(Bp, Q74)) == 0) { "residual contains known curve", 74; ideal Bq = sat(Bp, Q74); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q75 = std(S + ideal((z^2)*a1+(1)*c,(z^2)*b2+(-1)*b3,(z^2)*(z-z^3)*a1+(-1)*b1));
+if (size(reduce(Bp, Q75)) == 0) { "residual contains known curve", 75; ideal Bq = sat(Bp, Q75); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q76 = std(S + ideal((z^2)*a1+(-1)*c,(z^2)*b2+(-1)*b3,(z^2)*(z-z^3)*a1+(-1)*b1));
+if (size(reduce(Bp, Q76)) == 0) { "residual contains known curve", 76; ideal Bq = sat(Bp, Q76); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q77 = std(S + ideal((z^2)*a2+(1)*c,(z^2)*b3+(1)*b1,(z^2)*(z-z^3)*a2+(1)*b2));
+if (size(reduce(Bp, Q77)) == 0) { "residual contains known curve", 77; ideal Bq = sat(Bp, Q77); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q78 = std(S + ideal((z^2)*a2+(-1)*c,(z^2)*b3+(1)*b1,(z^2)*(z-z^3)*a2+(1)*b2));
+if (size(reduce(Bp, Q78)) == 0) { "residual contains known curve", 78; ideal Bq = sat(Bp, Q78); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q79 = std(S + ideal((z^2)*a2+(1)*c,(z^2)*b3+(-1)*b1,(z^2)*(z-z^3)*a2+(1)*b2));
+if (size(reduce(Bp, Q79)) == 0) { "residual contains known curve", 79; ideal Bq = sat(Bp, Q79); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q80 = std(S + ideal((z^2)*a2+(-1)*c,(z^2)*b3+(-1)*b1,(z^2)*(z-z^3)*a2+(1)*b2));
+if (size(reduce(Bp, Q80)) == 0) { "residual contains known curve", 80; ideal Bq = sat(Bp, Q80); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q81 = std(S + ideal((z^2)*a2+(1)*c,(z^2)*b3+(1)*b1,(z^2)*(z-z^3)*a2+(-1)*b2));
+if (size(reduce(Bp, Q81)) == 0) { "residual contains known curve", 81; ideal Bq = sat(Bp, Q81); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q82 = std(S + ideal((z^2)*a2+(-1)*c,(z^2)*b3+(1)*b1,(z^2)*(z-z^3)*a2+(-1)*b2));
+if (size(reduce(Bp, Q82)) == 0) { "residual contains known curve", 82; ideal Bq = sat(Bp, Q82); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q83 = std(S + ideal((z^2)*a2+(1)*c,(z^2)*b3+(-1)*b1,(z^2)*(z-z^3)*a2+(-1)*b2));
+if (size(reduce(Bp, Q83)) == 0) { "residual contains known curve", 83; ideal Bq = sat(Bp, Q83); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q84 = std(S + ideal((z^2)*a2+(-1)*c,(z^2)*b3+(-1)*b1,(z^2)*(z-z^3)*a2+(-1)*b2));
+if (size(reduce(Bp, Q84)) == 0) { "residual contains known curve", 84; ideal Bq = sat(Bp, Q84); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q85 = std(S + ideal((z^2)*a3+(1)*c,(z^2)*b1+(1)*b2,(z^2)*(z-z^3)*a3+(1)*b3));
+if (size(reduce(Bp, Q85)) == 0) { "residual contains known curve", 85; ideal Bq = sat(Bp, Q85); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q86 = std(S + ideal((z^2)*a3+(-1)*c,(z^2)*b1+(1)*b2,(z^2)*(z-z^3)*a3+(1)*b3));
+if (size(reduce(Bp, Q86)) == 0) { "residual contains known curve", 86; ideal Bq = sat(Bp, Q86); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q87 = std(S + ideal((z^2)*a3+(1)*c,(z^2)*b1+(-1)*b2,(z^2)*(z-z^3)*a3+(1)*b3));
+if (size(reduce(Bp, Q87)) == 0) { "residual contains known curve", 87; ideal Bq = sat(Bp, Q87); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q88 = std(S + ideal((z^2)*a3+(-1)*c,(z^2)*b1+(-1)*b2,(z^2)*(z-z^3)*a3+(1)*b3));
+if (size(reduce(Bp, Q88)) == 0) { "residual contains known curve", 88; ideal Bq = sat(Bp, Q88); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q89 = std(S + ideal((z^2)*a3+(1)*c,(z^2)*b1+(1)*b2,(z^2)*(z-z^3)*a3+(-1)*b3));
+if (size(reduce(Bp, Q89)) == 0) { "residual contains known curve", 89; ideal Bq = sat(Bp, Q89); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q90 = std(S + ideal((z^2)*a3+(-1)*c,(z^2)*b1+(1)*b2,(z^2)*(z-z^3)*a3+(-1)*b3));
+if (size(reduce(Bp, Q90)) == 0) { "residual contains known curve", 90; ideal Bq = sat(Bp, Q90); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q91 = std(S + ideal((z^2)*a3+(1)*c,(z^2)*b1+(-1)*b2,(z^2)*(z-z^3)*a3+(-1)*b3));
+if (size(reduce(Bp, Q91)) == 0) { "residual contains known curve", 91; ideal Bq = sat(Bp, Q91); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+ideal Q92 = std(S + ideal((z^2)*a3+(-1)*c,(z^2)*b1+(-1)*b2,(z^2)*(z-z^3)*a3+(-1)*b3));
+if (size(reduce(Bp, Q92)) == 0) { "residual contains known curve", 92; ideal Bq = sat(Bp, Q92); "after removing it: dim", dim(std(Bq)), " degree", mult(std(Bq)), " hilbPoly", hilbPoly(std(Bq)); hit = 1; }
+if (hit == 0) { "no known curve inside"; }
+quit;
