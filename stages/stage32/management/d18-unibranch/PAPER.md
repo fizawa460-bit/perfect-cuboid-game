@@ -1,10 +1,11 @@
 # d = 18, unibranch classes: no integral unibranch curve of geometric genus ≤ 1
 
 Date 2026-12-13, final form of the disposal (updated 2026-12-14 with the
-h⁰ = 1 containment additional disposal, §3). **The disposal is complete
-(OPEN 0); the reading audit was performed 2026-12-13 and stands at items
-1, 2, 3, 5–11 pass (item 2 resolved by the additional disposal of
-2026-12-14), item 4 one author confirmation pending (§7).** This document supersedes the 2026-12-08 draft
+h⁰ = 1 containment additional disposal, §3, and 2026-12-15 with the
+item-4 δ-accounting recomputation, §5.6). **The disposal is complete
+(OPEN 0); the reading audit was performed 2026-12-13 and stands at all
+items pass (item 2 resolved by the additional disposal of 2026-12-14,
+item 4 resolved by the recomputation of 2026-12-15).** This document supersedes the 2026-12-08 draft
 (`LEAF-D18-DRAFT.md`, kept for history; its open-item placeholders are all resolved here).
 Companions: the audited leaves `management/d12-d16-low-genus/` (#1852, "R2") and
 `management/d16-all-classes/`, whose tools and notation (PAPER-R2.md: T1–T7, Lemma G, §2.5,
@@ -29,8 +30,7 @@ Let S̃ be the minimal resolution of the cuboid surface S, K = K_S̃, d = K·C.
 d = 18 has geometric genus ≥ 2.
 
 Status: §§3–6 establish the claim for all classes. What remains before this
-leaf stands at the d ≤ 16 level is the item-4 author confirmation and
-package placement (§7).
+leaf stands at the d ≤ 16 level is package placement (§7).
 The geometric proof reserved in 32R-86 item 2 is discharged by explicit reliance on
 audited results (Appendix A.3; user decision 2026-12-13), not by a new proof. Characteristic-p
 computations are mod p = 10009 throughout; the directions used are those of R2 §2:
@@ -453,9 +453,19 @@ accounting, and what they rest on:
 point of the member Bp, i.e. the Milnor number μ_p, and δ_p ≤ μ_p for reduced germs is
 R2 §2.5(i) (Deligne, SGA 7 XVI), part of the audited R2 apparatus this leaf builds on
 (§2). This λ is not the Tjurina length of R2 Appendix G.6. The add-back scheme lengths
-(ab2c etc.) are counted as the same λ_p in the workstream records; that identification
-is recorded there as a premise of the extbound apparatus and is flagged for author
-confirmation in the reading audit (`AUDIT-REPORT-D18.md` item 4).
+(ab2c etc.) were originally counted as the same λ_p in the workstream records; an
+external audit (2026-12-14) showed that identification is false in general (a hyperplane
+section length can fall below δ_p), so the degree-10 three families were recomputed
+without added equations (2026-12-15, `h2h3-exec/izawa-delta4-results/STATE.md`):
+saturating by generic node forms g3 instead of fnode = b1b2b3c puts the c = 0 critical
+points into the finite part at full length μ_p (lengths 657 / 508 / 508 against the
+fin0 gate 584 / 464 / 464), and every undisposed q orbit has μ-sum ≤ 4 (G55 ≤ 2);
+the fibre > 4 orbits are exactly the individually disposed ones (cn, sp, high-fibre
+sxa). The designed gap check turned out vacuous (the g3 forms span only a 2-dimensional
+space) and was repaired with 27 independent random forms (rank 29/29, all gap schemes
+empty), forcing any missed point to be a node (the all-monomials scheme contains
+NODEGEN), which the node channel already accounts for. Hence DL/node-exterior δ ≤ 4
+rests on full lengths μ_p alone (`AUDIT-REPORT-D18.md` item 4, resolved).
 - **Enumeration completeness**: a non-reduced member gives a positive-dimensional
 critical component, which lies in the E-fibre or in one of the saturation channels
 (DL / node / contains / base / LC0 / s0); the finite-part lengths after saturation
@@ -521,12 +531,12 @@ scope, OPEN 0. Remaining, in order:
 |---|---|---|
 | 1 | audit package assembly (Appendix A) | not started; repository write requires user approval |
 | 2 | geometric proof of 32R-86 item 2 (Appendix A.3) | discharged by explicit reliance on audited E03 (1) + E04 (user decision 2026-12-13); no new proof |
-| 3 | reading audit under the owner's audit standard (#1851) | performed 2026-12-13 (`AUDIT-REPORT-D18.md`): items 1, 3, 5–11 pass or pass after wording fixes applied; item 2 (h⁰ = 1 containment) resolved by the additional disposal of 2026-12-14 (§3, 8,221/8,221 closed); item 4 (δ-accounting premises) wording fixed, one author confirmation pending (fibre length = Σλ_p) |
+| 3 | reading audit under the owner's audit standard (#1851) | performed 2026-12-13 (`AUDIT-REPORT-D18.md`): items 1, 3, 5–11 pass or pass after wording fixes applied; item 2 (h⁰ = 1 containment) resolved by the additional disposal of 2026-12-14 (§3, 8,221/8,221 closed); item 4 (δ-accounting premises) resolved by the recomputation of 2026-12-15 (§5.6, DL/node-exterior δ ≤ 4 at full length μ_p) |
 | 4 | individual disposal of key 29818 | done 2026-12-14 on the home PC (plane-factor genus 3 + 3, GENUS-SUM 6; §3) |
 
-Until the item-4 author confirmation and package placement are done, this leaf does
-not stand at the d ≤ 16 level (PR #1943) and Claim D18 should be cited as
-disposal-complete, audit-pending on item 4. Multibranch classes remain separated
+Until package placement is done, this leaf does not stand at the d ≤ 16 level
+(PR #1943) and Claim D18 should be cited as disposal-complete, audit-pass,
+placement-pending. Multibranch classes remain separated
 to 32-03 and parked (32R-82); the ledger census remains incomplete (see Scope).
 
 ## 8. What the reading audit should check

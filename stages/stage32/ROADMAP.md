@@ -229,6 +229,8 @@ If some finite classes remain undecided after all exact current methods are exha
 >
 > **Note (addendum, 2026-12-14).** The degree-18 unibranch leaf `management/d18-unibranch` is placed in the same form: disposal complete, OPEN 0, reading audit items 1, 3, 5–11 pass and item 2 resolved 2026-12-14, with item 4 (δ-accounting premises; fibre length `= Σλ_p`) awaiting one author confirmation. Under the prospective rule in `GOAL_AND_STOP_CONTRACT.md`, section "Addendum 2026-12-14", the same per-class status correspondence extends to survivor classes represented in its inventory once that confirmation is recorded; until then it does not yet stand at the degree ≤ 16 level. Unibranch scope only; formal discharge still awaits the completed 32-01 census. This note adds a cross-reference only; it does not change the close criterion.
 
+> **Note (addendum, 2026-12-15).** Audit item 4 for `management/d18-unibranch` is resolved: the add-back fibre-length premise was shown false (external audit, 2026-12-14) and the degree-10 three families were recomputed at full length μ_p on 2026-12-15, re-establishing DL/node-exterior δ ≤ 4 (leaf PAPER §5.6, AUDIT-REPORT item 4). The reading audit stands at all items pass, and the per-class status correspondence extends to survivor classes represented in its inventory without the item-4 condition (`GOAL_AND_STOP_CONTRACT.md`, section "Addendum 2026-12-15"); package placement (merge) is the remaining step. Unibranch scope only; formal discharge still awaits the completed 32-01 census. This note adds a cross-reference only; it does not change the close criterion.
+
 ---
 
 ### 32-03-L — multibranch-at-node carrier ledger

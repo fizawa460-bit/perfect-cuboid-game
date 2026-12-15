@@ -6,11 +6,12 @@ CLAIM: Let S̃ be the minimal resolution of the cuboid surface S and d = K·C. E
        odd-contact filter is valid only for unibranch curves. Multibranch-only classes at d = 18 were
        separated to 32-03 and parked (32R-82); zero credit.)
 STATUS: disposal complete, OPEN 0 (PAPER.md §§3–6). Reading audit performed 2026-12-13
-        (AUDIT-REPORT.md): items 1, 3, 5–11 pass; item 2 (h⁰ = 1 containment, 8,221 classes)
+        (AUDIT-REPORT.md): all items pass; item 2 (h⁰ = 1 containment, 8,221 classes)
         resolved by the additional disposal of 2026-12-14 (8,221/8,221 closed); item 4
-        (δ-accounting premises) one author confirmation pending (fibre length = Σλ_p).
-        Until that confirmation, cite as disposal-complete, audit-pending on item 4 —
-        not yet at the d <= 16 level (PR #1943).
+        (δ-accounting premises) resolved by the recomputation of 2026-12-15 (the add-back
+        fibre-length premise was false; DL/node-exterior δ <= 4 re-established at full
+        length μ_p, PAPER.md §5.6). Cite as disposal-complete, audit-pass; package
+        placement (merge) is the remaining step to the d <= 16 level (PR #1943).
 SCOPE: A geometric fact about the d = 18 unibranch stratum. This leaf does not by itself discharge
        any ledger row: the formal row processing (the 32-01 census) is incomplete, exactly as for
        the d <= 16 leaves after PR #1943. No claim beyond the leaf predicate is made.
@@ -23,9 +24,9 @@ NEW HERE: odd-contact filter at d = 18 (32R-83), confirmation methods for the ca
 ## Files
 | path | content |
 |---|---|
-| `PAPER.md` | claim, pipeline, counts, audit points (final form 2026-12-13, updated 2026-12-14) |
-| `AUDIT-REPORT.md` | reading-audit report 2026-12-13 with item-2 resolution 2026-12-14 |
-| `logs/` | audit index and pre-checks, h⁰ = 1 containment design and final accounting |
+| `PAPER.md` | claim, pipeline, counts, audit points (final form 2026-12-13, updated 2026-12-14 and 2026-12-15) |
+| `AUDIT-REPORT.md` | reading-audit report 2026-12-13 with item-2 resolution 2026-12-14 and item-4 verification/resolution 2026-12-14/15 |
+| `logs/` | audit index and pre-checks, h⁰ = 1 containment design and final accounting, item-4 δ recomputation accounting |
 | `code/h1-containment/` | generators and runners for the containment additional disposal (§3), incl. the key-29818 plane-factor job |
 | `results/` | tallies and small result files (counts quoted in PAPER.md) |
 | `RESULT.json` | counts and status |
