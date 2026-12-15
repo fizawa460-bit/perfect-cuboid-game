@@ -7,7 +7,8 @@ This repository uses a **stage-first** layout for stage-specific research assets
 Read first:
 
 ```text
-docs/00_CURRENT_RESEARCH_STATUS.md
+stages/stage32/README.md
+  -> stages/stage32/MAIN-START-HERE.md
 ```
 
 ## Stage directories
