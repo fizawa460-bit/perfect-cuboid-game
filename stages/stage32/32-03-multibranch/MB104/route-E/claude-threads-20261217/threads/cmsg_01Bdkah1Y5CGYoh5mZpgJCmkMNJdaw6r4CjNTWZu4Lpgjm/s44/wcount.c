@@ -1,0 +1,58 @@
+// Hall-weight check for the injection alt -> adj.
+// Convention: product "first left": (pq)[i]=q[p[i]].  X1 = x1 then y1, X2 = y2 then x2.
+// For each pair (X1 fixed, X2) occurring in a transitive alt tuple, compute
+// W = sum over diagonal choices (d1 from X1, d2 from X2, disjoint supports) of 1/c,
+// c = #splits of y=d1d2 (e transpositions) into halves (y1',y2') with x1 y1' in X and y2' x2 in X.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+int n,e,od,m;
+typedef struct {unsigned char p[16];} perm;
+perm *X,*O;int nX=0,nO=0,capX,capO;
+void cyctype(const unsigned char*p,int*c){memset(c,0,sizeof(int)*17);int seen[16]={0};for(int i=0;i<n;i++)if(!seen[i]){int l=0,j=i;while(!seen[j]){seen[j]=1;j=p[j];l++;}c[l]++;}}
+int isX(const unsigned char*p){int c[17];cyctype(p,c);return c[4]==e/2&&c[2]==m-e&&c[1]==1;}
+int isO(const unsigned char*p){int c[17];cyctype(p,c);return c[2]==m&&c[1]==1;}
+int isT(const unsigned char*p,int k){int c[17];cyctype(p,c);return c[2]==k&&c[1]==n-2*k;}
+unsigned char cur[16];int used[16];
+void gen(int i){ if(i==n){ if(isX(cur)){if(nX==capX){capX*=2;X=realloc(X,capX*sizeof(perm));}memcpy(X[nX++].p,cur,16);} if(isO(cur)){if(nO==capO){capO*=2;O=realloc(O,capO*sizeof(perm));}memcpy(O[nO++].p,cur,16);} return;}
+ for(int v=0;v<n;v++)if(!used[v]){used[v]=1;cur[i]=v;gen(i+1);used[v]=0;}}
+int diags(const unsigned char*p,int D[][2][2]){int k=0;int seen[16]={0};for(int i=0;i<n;i++)if(!seen[i]){int a=i,b=p[a],c=p[b],d=p[c];int l=0,j=i;while(!seen[j]){seen[j]=1;j=p[j];l++;}if(l==4){D[k][0][0]=a;D[k][0][1]=c;D[k][1][0]=b;D[k][1][1]=d;k++;}}return k;}
+int transitive(const unsigned char**gs,int k){int par[16];for(int i=0;i<n;i++)par[i]=i;
+ for(int g=0;g<k;g++)for(int i=0;i<n;i++){int a=i,b=gs[g][i];while(par[a]!=a)a=par[a];while(par[b]!=b)b=par[b];if(a!=b)par[a]=b;}
+ int r=-1;for(int i=0;i<n;i++){int a=i;while(par[a]!=a)a=par[a];if(r<0)r=a;else if(a!=r)return 0;}return 1;}
+void applyT(unsigned char*p,int nt,int T[][2]){/* p := p then T (T involution product of disjoint transp)*/ unsigned char t[16];for(int i=0;i<n;i++)t[i]=i;for(int k=0;k<nt;k++){t[T[k][0]]=T[k][1];t[T[k][1]]=T[k][0];}for(int i=0;i<n;i++)p[i]=t[p[i]];}
+void Tapply(unsigned char*p,int nt,int T[][2]){/* p := T then p */ unsigned char t[16],q[16];for(int i=0;i<n;i++)t[i]=i;for(int k=0;k<nt;k++){t[T[k][0]]=T[k][1];t[T[k][1]]=T[k][0];}for(int i=0;i<n;i++)q[i]=p[t[i]];memcpy(p,q,16);}
+double Wval(const unsigned char*X1,const unsigned char*X2,int*Mout,int*badcheck){
+ int D1[8][2][2],D2[8][2][2];int k1=diags(X1,D1),k2=diags(X2,D2);double W=0;int M=0;
+ for(int s1=0;s1<(1<<k1);s1++){int T1[8][2];unsigned mask1=0;for(int i=0;i<k1;i++){int c=(s1>>i)&1;T1[i][0]=D1[i][c][0];T1[i][1]=D1[i][c][1];mask1|=1u<<T1[i][0]|1u<<T1[i][1];}
+  for(int s2=0;s2<(1<<k2);s2++){int T2[8][2];unsigned mask2=0;for(int i=0;i<k2;i++){int c=(s2>>i)&1;T2[i][0]=D2[i][c][0];T2[i][1]=D2[i][c][1];mask2|=1u<<T2[i][0]|1u<<T2[i][1];}
+   if(mask1&mask2)continue; M++;
+   // x1 = X1 then d1 ; x2 = d2 then X2
+   unsigned char x1[16],x2[16];memcpy(x1,X1,16);applyT(x1,k1,T1);memcpy(x2,X2,16);Tapply(x2,k2,T2);
+   if(!isO(x1)||!isO(x2)){*badcheck=1;}
+   // y = all transpositions
+   int Y[16][2];for(int i=0;i<k1;i++){Y[i][0]=T1[i][0];Y[i][1]=T1[i][1];}for(int i=0;i<k2;i++){Y[k1+i][0]=T2[i][0];Y[k1+i][1]=T2[i][1];}
+   int ee=k1+k2;int c=0;
+   for(int S=0;S<(1<<ee);S++){if(__builtin_popcount(S)!=e/2)continue;
+     int A[8][2],B[8][2];int na=0,nb=0;for(int i=0;i<ee;i++){if((S>>i)&1){A[na][0]=Y[i][0];A[na][1]=Y[i][1];na++;}else{B[nb][0]=Y[i][0];B[nb][1]=Y[i][1];nb++;}}
+     unsigned char q1[16],q2[16];memcpy(q1,x1,16);applyT(q1,na,A);memcpy(q2,x2,16);Tapply(q2,nb,B);
+     if(isX(q1)&&isX(q2))c++;}
+   W+=1.0/c;}}
+ *Mout=M;return W;}
+int main(int argc,char**argv){n=atoi(argv[1]);e=atoi(argv[2]);m=(n-1)/2;od=m-e;
+ capX=1024;capO=1024;X=malloc(capX*sizeof(perm));O=malloc(capO*sizeof(perm));gen(0);
+ fprintf(stderr,"nX %d nO %d\n",nX,nO);
+ const unsigned char*X1=X[0].p;long long tot=0,lowW=0,lowpairs=0,npairs=0;double minW=1e9;int badcheck=0;
+ long long histW[64]={0};
+ unsigned char inv[16],w[16];
+ for(int a=0;a<nX;a++){const unsigned char*X2=X[a].p;unsigned char h[16];for(int i=0;i<n;i++)h[i]=X2[X1[i]];for(int i=0;i<n;i++)inv[h[i]]=i;
+   long long cnt=0;
+   for(int b=0;b<nO;b++){const unsigned char*z=O[b].p;for(int j=0;j<n;j++)w[j]=inv[z[j]];
+     if(!isT(w,od))continue;const unsigned char*gs[4]={X1,X2,z,w};if(!transitive(gs,4))continue;cnt++;}
+   if(!cnt)continue;npairs++;tot+=cnt;int M;double W=Wval(X1,X2,&M,&badcheck);
+   if(W<minW)minW=W; int bk=(int)(W*4);if(bk>63)bk=63;histW[bk]+=cnt;
+   if(W<1-1e-9){lowW+=cnt;lowpairs++; if(lowpairs<=5){printf("low pair W=%.3f M=%d X2=",W,M);for(int i=0;i<n;i++)printf("%d ",X2[i]);printf(" X1=");for(int i=0;i<n;i++)printf("%d ",X1[i]);printf("\n");}}
+ }
+ printf("n %d e %d tuples %lld pairs %lld minW %.4f tuples with W<1: %lld (pairs %lld) xcheck_fail %d\n",n,e,tot,npairs,minW,lowW,lowpairs,badcheck);
+ for(int i=0;i<64;i++)if(histW[i])printf(" W in [%.2f,%.2f): %lld\n",i/4.0,(i+1)/4.0,histW[i]);
+}
