@@ -1,0 +1,11 @@
+delta=2: h=0 defects ['a', 'a', 'a', 'a'] unmatched []; h=0 defects ['b', 'b', 'b', 'b'] unmatched []; h=0 defects ['e', 'e', 'e', 'e'] unmatched []; h=4 defects [] unmatched ['ab', 'ab', 'ab', 'ab']; h=4 defects [] unmatched ['ae', 'ae', 'ae', 'ae']; h=4 defects [] unmatched ['be', 'be', 'be', 'be']
+delta=4: h=0 defects ['a', 'a', 'b', 'b'] unmatched []; h=0 defects ['a', 'a', 'e', 'e'] unmatched []; h=0 defects ['b', 'b', 'e', 'e'] unmatched []; h=2 defects ['a', 'a'] unmatched ['ab', 'ab']; h=2 defects ['a', 'a'] unmatched ['ae', 'ae']; h=2 defects ['a', 'a'] unmatched ['be', 'be']; h=2 defects ['b', 'b'] unmatched ['ab', 'ab']; h=2 defects ['b', 'b'] unmatched ['ae', 'ae']; h=2 defects ['b', 'b'] unmatched ['be', 'be']; h=2 defects ['e', 'e'] unmatched ['ab', 'ab']; h=2 defects ['e', 'e'] unmatched ['ae', 'ae']; h=2 defects ['e', 'e'] unmatched ['be', 'be']; h=4 defects [] unmatched ['ab', 'ab', 'ae', 'ae']; h=4 defects [] unmatched ['ab', 'ab', 'be', 'be']; h=4 defects [] unmatched ['ae', 'ae', 'be', 'be']
+delta=8: h=2 defects ['a', 'b'] unmatched ['ae', 'be']; h=2 defects ['a', 'e'] unmatched ['ab', 'be']; h=2 defects ['b', 'e'] unmatched ['ab', 'ae']
+
+delta=8, x=a, y=b, z=e:  v1(a) v2(b) u1(ae) u2(be)
+  type id  Im=['1']              unmatched anchors allowed inside W: -        nontrivial blocks with product in Im: none
+  type t_a Im=['1', 'be']        unmatched anchors allowed inside W: ['u2']   nontrivial blocks with product in Im: {u2} {v1,v2,u1}
+  type t_b Im=['1', 'ae']        unmatched anchors allowed inside W: ['u1']   nontrivial blocks with product in Im: {u1} {v1,v2,u2}
+  type t_e Im=['1', 'ab']        unmatched anchors allowed inside W: -        nontrivial blocks with product in Im: {v1,v2} {u1,u2}
+  type c1  Im=['1', 'ab', 'ae', 'be'] unmatched anchors allowed inside W: ['u1', 'u2'] nontrivial blocks with product in Im: {u1} {u2} {v1,v2} {u1,u2} {v1,v2,u1} {v1,v2,u2}
+  type c2  Im=['1', 'ab', 'ae', 'be'] unmatched anchors allowed inside W: ['u1', 'u2'] nontrivial blocks with product in Im: {u1} {u2} {v1,v2} {u1,u2} {v1,v2,u1} {v1,v2,u2}
