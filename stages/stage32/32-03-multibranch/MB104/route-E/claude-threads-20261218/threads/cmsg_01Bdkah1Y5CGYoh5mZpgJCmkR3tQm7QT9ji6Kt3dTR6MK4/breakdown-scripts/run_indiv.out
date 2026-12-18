@@ -1,0 +1,30 @@
+base                                   13.646  (T*=24.0)  gain 0.000
+label: tc 5.5->1.5 only                11.675  (T*=20.7)  gain 1.971
+label: full K_near row                 11.579  (T*=20.5)  gain 2.067
+cone loss wC 2/11->0                   13.534  (T*=24.0)  gain 0.112
+c: P''' min (0.4471)                   13.646  (T*=24.0)  gain 0.000
+c -> 0.5                               13.272  (T*=23.4)  gain 0.374
+c -> 0.6                               12.784  (T*=22.1)  gain 0.862
+c -> 0.647                             12.617  (T*=21.8)  gain 1.029
+c -> 1                                 11.638  (T*=19.3)  gain 2.008
+c -> inf (area term 0)                 10.849  (T*=17.4)  gain 2.797
+start KF 16/5 -> 0                     12.299  (T*=21.1)  gain 1.347
+renewal K'' x5/6                       13.268  (T*=23.4)  gain 0.378
+renewal K'' x1/2 (lam~c)               12.408  (T*=21.4)  gain 1.238
+Traceback (most recent call last):
+  File "/mnt/attach/project-files/.task-notes/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkR3tQm7QT9ji6Kt3dTR6MK4/breakdown-scripts/run_indiv.py", line 23, in <module>
+    b, T = bd.bound(**kw)
+           ~~~~~~~~^^^^^^
+  File "/mnt/attach/project-files/.task-notes/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkR3tQm7QT9ji6Kt3dTR6MK4/breakdown-scripts/bd.py", line 72, in bound
+    if lse(log(P['cst']), log(P['tc']) + best(mid)[0]) >= mid: lo = mid
+                                         ~~~~^^^^^
+  File "/mnt/attach/project-files/.task-notes/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkR3tQm7QT9ji6Kt3dTR6MK4/breakdown-scripts/bd.py", line 66, in best
+    v = log_M(T, la, P)
+  File "/mnt/attach/project-files/.task-notes/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkR3tQm7QT9ji6Kt3dTR6MK4/breakdown-scripts/bd.py", line 36, in log_M
+    d = M.pre(T, 6)
+  File "/mnt/attach/project-files/.task-notes/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkR3tQm7QT9ji6Kt3dTR6MK4/layer-scripts/../collar2-scripts/chain_collar2.py", line 38, in pre
+    d = _orig_pre(T, Estar, k)
+  File "/mnt/attach/project-files/.task-notes/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkR3tQm7QT9ji6Kt3dTR6MK4/collar2-scripts/../leaf-scripts/chain_leaf.py", line 68, in pre
+    u1=log(u[i1]), u2=log(u[i2]), g11=log(g1[i1]), g12=log(g1[i2]), e1=log(gE[i1]), e2=log(gE[i2]))
+       ~~~^^^^^^^
+ValueError: math domain error
