@@ -37,8 +37,9 @@
 |---|---|
 | `claims/CLAIM-STATUS.md` | 主な主張の状態（確定／条件付き／未監査／死亡）、死亡した道の根拠と再試行条件 |
 | `reductions/REDUCTIONS-AND-LINKS.md` | 6行の定義、素数・合成数の正確な形、部品が証明できたらどの行がどう閉じるか、部品どうしのつなぎ目（未確認のもの） |
-| `foundations/FOUNDATIONS.md` | 土台文書（E19 §7〜§17、E25、E30、E44〜E52、IMPOSSIBLE.md）の場所。**どれも main にあり、欠落なし** |
-| `audits/` | AUDIT-2-RESULT.md（X158 FAIL の監査、数字の組の数え直し）、AUDIT-3-RESULT.md（p=11 16対・p=13 19対ほか）と監査用スクリプト（`audit2-scripts/classes.py` が「層の大きさは数字の組だけで決まる」を確かめるスクリプト） |
+| `REQUEST-ANSWERS.md` | 12-18 の依頼（1〜4節）の問いごとに、答えの場所と、答えが「無い／未確認」の点 |
+| `foundations/FOUNDATIONS.md` | 土台文書（E19 §7〜§17、E25、E30、E44〜E52、IMPOSSIBLE.md）と、Problem W への帰着（E10）・次数ごとの有限性（E12 Lemma R、未監査）の場所。**どれも main にあり、欠落なし** |
+| `audits/` | AUDIT-2-RESULT.md（X158 FAIL の監査、数字の組の数え直し）、AUDIT-3-RESULT.md（p=11 16対・p=13 19対ほか）と監査用スクリプト（「層の大きさは数字の組だけで決まる」は `audit2-scripts/hurw_ind.py` が層の大きさ、`classes.py` が類の数を出して確かめる。確かめ方は `audits/README.md`） |
 | `home-pc/HOME-PC-MISSING.md` | 自宅PCにしかない結果（RESULTS.md など）が無いことと、PC 起動後の補い方 |
 | `sources/threads-after-20261218/` | 12-18 の写しより後に変わったスレッドのファイル（引用先を辿れるようにするため。上限削りのスレッドは除く） |
 
