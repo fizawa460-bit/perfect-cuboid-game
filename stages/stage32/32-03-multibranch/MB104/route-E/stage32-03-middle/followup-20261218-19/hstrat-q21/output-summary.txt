@@ -1,0 +1,42 @@
+Q21 determination outputs (2026-12-18)
+All computations by own code; repo scripts not executed (layer poly read as text only).
+Home PC: msolve 0.9.4, gp/PARI 2.17.3, short runs only (each <~40s; one nfinit attempt timed out at 240s and was abandoned).
+
+1) Foot system derivation (gen_eqs.py, local sympy):
+   f=x*N^2/D^2, N=x^2+a1*x+a0, D=x^2+b1*x+b0
+   W=x^4+(3*b1-a1)*x^3+(a1*b1-3*a0+5*b0)*x^2+(3*a1*b0-a0*b1)*x+a0*b0
+   H(t)=Res_x(W, x*N^2-t*D^2) = S^2 * (quartic in t), S=Res(N,D) form.
+   1111 type <=> H(t) proportional to t^4-1, S*b0*(4a0-a1^2)*(4b0-b1^2) != 0.
+   Equations E1=E2=E3=E0=0 in eqs.txt (degrees 7,7,6,7).
+
+2) Saturation (msolve -S, prime 998244353, sat_big.ms):
+   Groebner basis 117 polys, standard monomials = 240 = recorded 1111 feet count.
+   Unsaturated system is positive-dimensional (degenerate components), as in E48 note.
+
+3) Elimination for r=b0/a0 over Q (msolve -e 5, elimu_r1_q.ms, ~8s):
+   Univariate elimination polynomial degree 48 (elimu_r1_q_gb.txt).
+   Factor over Q: (s-1)^7 * (deg4) * (deg16) * (deg21).
+   Degree21 factor f21 (see note) is the Q21 quotient polynomial for r.
+
+4) Gates:
+   - charpoly of r on 240 feet mod 998244353 (charpoly_gate.py + gp):
+     factor degrees [4,8,8,21], exponents [2,4,4,8]; 21*8=168 feet, each r value 8 feet.
+   - charpoly of a0 mod 998244353: degrees [4,4,8,8,8,8,42,42], exps [1,1,2,2,2,2,2,2];
+     distinct a0 values 124, matching layer poly poly_5_1111.gp mod p factor degrees
+     [4,4,8,8,8,8,42,42] (text read only).
+   - Newton polygon of f21 at 5: hull (0,0)-(9,0)-(21,20);
+     segment length9 slope0 residual factors degrees 2+7 (good 9);
+     segment length12 slope5/3 residual -(T^4+T^3+T^2+T+1)=-(T-1)^4 in F5 (ramified 12).
+     Matches recorded good9 / ramified12, r valuation -5/3.
+   - gp factorpadic(f21,5,200): factor degrees [2,7,12].
+
+5) Discriminant parity (gp poldisc, q21_disc.gp / q21_disc_y.gp):
+   v5(disc f21)=235. Leading coeff L=3^18*5^20.
+   y=(3^18*5^2)*r is an algebraic integer (monic integer poly checked coefficientwise).
+   v5(disc y-poly)=275 (odd), computed directly in gp.
+   Hence v5(disc of stem field Q(r)) is odd.
+   Tame ramification: e=12,f=1 gives v5(disc)=11; e=6,f=2 gives 10.
+   Therefore e_Q=12, f=1, m=e_L/e_Q=1.
+
+Conclusion: e_Q=12 (not 6). A02: 12>9 sufficient for this block.
+H04: 12>10.5 half exceeded for this block. Yardstick unchanged (closed rows 1/6, no H_strat tool).
