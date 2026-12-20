@@ -1,0 +1,10 @@
+allocatemem(4000000000);
+default(realprecision,80);
+read("ss.gp");
+Q=eval(readstr("poly7_022233_quotient_s.gp")[2]);
+print("Q degree ",poldegree(Q));
+mx=0; for(i=1,#ss, my(r=abs(subst(Q,x,ss[i]))); if(r>mx,mx=r));
+print("max |Q(s_i)| at 80 digits: ",mx);
+print("factor over Q degrees: ",apply(f->poldegree(f),factor(Q)[,1]~));
+print("factor over Q(i) degrees: ",apply(f->poldegree(f),factor(Q,I)[,1]~));
+print("discriminant zero? ",poldisc(Q)==0);

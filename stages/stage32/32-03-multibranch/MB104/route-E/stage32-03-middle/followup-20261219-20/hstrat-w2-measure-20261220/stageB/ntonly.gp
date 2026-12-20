@@ -1,0 +1,20 @@
+\\ Compute and cache nt_<BLK>.gp only (norm + reciprocal transform).
+default(parisize, "8G");
+blk = getenv("BLK"); p = 7;
+fn = Str("poly7_", blk, "_w2.gp");
+ntfn = Str("nt_", blk, ".gp");
+t0 = gettime();
+f = eval(concat(readstr(fn)));
+print(blk, " deg f=", poldegree(f), " read ", gettime(), "ms");
+N = simplify(f*conj(f)/gcd(f, conj(f)));
+N = N*denominator(content(N)); N = N/content(N);
+d = poldegree(N);
+print(blk, " deg N=", d, " norm ", gettime(), "ms");
+c = -1;
+for(cc = 0, 49, if(valuation(subst(N, x, cc), p) == 0, c = cc; break));
+print(blk, " c=", c);
+Nt = simplify(x^d * subst(N, x, c + 1/x));
+Nt = Nt*denominator(content(Nt)); Nt = Nt/content(Nt);
+write(ntfn, Nt);
+print(blk, " deg Nt=", poldegree(Nt), " v(lc)=", valuation(polcoef(Nt, d), p), " transform+cache ", gettime(), "ms");
+quit;
