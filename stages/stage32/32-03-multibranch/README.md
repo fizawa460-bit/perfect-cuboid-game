@@ -1,5 +1,20 @@
 # Stage32 32-03 multibranch — canonical folder (NO CREDIT)
 
+## 普段見るのはここだけ（2026-12-21追加）
+
+- **最新状態の正本**: [`MB104/route-E/stage32-03-middle/claims/CLAIM-STATUS.md`](MB104/route-E/stage32-03-middle/claims/CLAIM-STATUS.md)
+  確定・条件付き・穴あり・未監査・死亡の区別はここが最新。
+  「文献にない」は死んだ意味ではない。既存定理では届かず、自前証明は未着手、という意味。
+- **入口**: [`MB104/route-E/stage32-03-middle/README.md`](MB104/route-E/stage32-03-middle/README.md)
+- **土台文書の索引**: [`MB104/route-E/stage32-03-middle/foundations/FOUNDATIONS.md`](MB104/route-E/stage32-03-middle/foundations/FOUNDATIONS.md)
+- **帰着と接続**: [`MB104/route-E/stage32-03-middle/reductions/REDUCTIONS-AND-LINKS.md`](MB104/route-E/stage32-03-middle/reductions/REDUCTIONS-AND-LINKS.md)
+
+古い台帳（最新ではない）: [`MB104/route-E/archive/`](MB104/route-E/archive/) の
+`IMPOSSIBLE.md`（2026-12-10で更新停止）、`IMPOSSIBLE-SUBNUMBERS.md`、`IMPOSSIBLE-TYPES.md`。
+
+新しい状態・索引系ファイルは深い場所に増やさない。作業記録は従来どおりでよい。
+成功したときに「どれがどこにあるか」は、この案内とCLAIM-STATUSから辿れる形を保つ。
+
 **Only canonical location (moved by PR #1846, merged 2026-11-02):**
 `stages/stage32/32-03-multibranch/`
 
