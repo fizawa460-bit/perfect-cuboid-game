@@ -6,7 +6,7 @@
 ## 中身
 - `hstrat-principle-start-20261218.md` / `hstrat-gate/RESULT-20261218.md`: 候補1「具体元の合成」のゲート実験と死亡（同定への否定的記録 S04・X145 を候補時点で拾えなかったことも記録）。
 - `hstrat-holes-*.md` / `hstrat-untried-*.md`: 死んだ案の死亡判定の穴と、試した部分／試していない部分の地図。
-- `hstrat-ledger-integrated-20261218.md`: 副番号169件＋隣接13件＋12-11以後116行の統合（route-E 直下 `IMPOSSIBLE-SUBNUMBERS.md` と同じ内容）。
+- `hstrat-ledger-integrated-20261218.md`: 副番号169件＋隣接13件＋12-11以後116行の統合（route-E `archive/IMPOSSIBLE-SUBNUMBERS.md` と同じ内容）。
 - `hstrat-quotient-*.md` / `hstrat-q21-*.md` / `hstrat-q28-*.md`: 弱まった目標 (A) への当て直しと、商の慣性軌道 e_Q=10・12・16 の確定（3ブロックとも半分超え。一般 p の一様な道具は依然なし）。
 - `hstrat-audit-lemmaR-20261218.md`: 補題R・X151 は条件付き（定義固定で確定に上がる形）、X152′ 段1と X155 に穴、R₂ 当てはめ確定。
 - `hstrat-parts-check-20261218.md`: 行2用 R₂ 相当は存在する（定理D＋定理R、P-6）。素数層→合成数層は「証拠が移らない」。

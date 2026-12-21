@@ -26,7 +26,7 @@
 
 ## やってはいけないこと
 
-- **死亡した道を、再試行の条件なしに繰り返さない。** 一覧と再試行してよい条件は `claims/CLAIM-STATUS.md` §4。古い捨て案 X01〜X121 は `../IMPOSSIBLE.md`（型の索引 `../IMPOSSIBLE-TYPES.md`）、12-11 以降の照合は 12-17 の写しの `threads/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkD3S1QgVS49LvFZUvQkFQae/INDEX.md`。新しい案はまずここで照合する。
+- **死亡した道を、再試行の条件なしに繰り返さない。** 一覧と再試行してよい条件は `claims/CLAIM-STATUS.md` §4。古い捨て案 X01〜X121 は `../archive/IMPOSSIBLE.md`（型の索引 `../archive/IMPOSSIBLE-TYPES.md`。古い台帳で、最新状態は `claims/CLAIM-STATUS.md`）、12-11 以降の照合は 12-17 の写しの `threads/cmsg_01Bdkah1Y5CGYoh5mZpgJCmkD3S1QgVS49LvFZUvQkFQae/INDEX.md`。新しい案はまずここで照合する。
 - **未監査・条件付きのものを確定として使わない。** 特に X152′・X151・補題 R・p=13 の6対・帳簿の分類。
 - **素数 p の層の結果を、合成数の行の結果として数えない**（つなぎ目が未確認）。
 - **上限削りの位置づけ**: 2026-12-18 にユーザーの指示で止めています（「上限削りはやめて欲しい。リポ優先で」）。上限をいくら下げても、全次数で閉じる行は増えません（10^9.5 は E19 の鎖の昔の限界で、解の下限ではない）。上限は直接計算とつなぐための補助線で、真ん中を閉じる主線ではありません。再開するのはユーザーが決めたときだけです。
