@@ -44,6 +44,7 @@
 | `audits/` | AUDIT-PR1954-1958.md（PR #1954〜#1958 の独立監査、2026-12-22）、AUDIT-2-RESULT.md（X158 FAIL の監査、数字の組の数え直し）、AUDIT-3-RESULT.md（p=11 16対・p=13 19対ほか）と監査用スクリプト（「層の大きさは数字の組だけで決まる」は `audit2-scripts/hurw_ind.py` が層の大きさ、`classes.py` が類の数を出して確かめる。確かめ方は `audits/README.md`） |
 | `home-pc/HOME-PC-MISSING.md` | 自宅PCにしかない結果（RESULTS.md など）が無いことと、PC 起動後の補い方 |
 | `sources/threads-after-20261218/` | 12-18 の写しより後に変わったスレッドのファイル（引用先を辿れるようにするため。上限削りのスレッドは除く） |
+| `small-lemmas/` | 小さい補題（H_strat を狙わず (C2) の残りを減らす線）。S44 の素数ごとの確定表（帳簿の範囲 p=17〜41 は全 a で成立、計算機証明・未監査）と全次数への状況 |
 | `work/` | 12-18 以降の作業記録（`followup-20261218-19/`、`followup-20261219-20/`、`followup-20261221-22/`、`followup-20261222/`）。中の名前とファイルは移す前のまま |
 
 日付ごとの写し `../MB104/route-E/claude-threads-20261217/`・`../MB104/route-E/claude-threads-20261218/` はそのまま残しています。この入口からは必要なファイルをそこへ参照しています。
