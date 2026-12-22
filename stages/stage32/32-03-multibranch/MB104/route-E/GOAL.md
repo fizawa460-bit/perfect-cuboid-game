@@ -1,5 +1,7 @@
 # route E の今の目標（2026-11-19、ユーザー決定）
 
+> **2026-12-22**: 今の作業場所は [`../../main/`](../../main/README.md)、最新状態は [`../../main/claims/CLAIM-STATUS.md`](../../main/claims/CLAIM-STATUS.md) です。この文書は 2026-11-19 時点の目標の記録で、先に `main/` を見てください。
+
 状態: 目標の記録です。**credit 0。** STATE、台帳、credit flag は変えていません。
 
 ## 1. 目標（一文）

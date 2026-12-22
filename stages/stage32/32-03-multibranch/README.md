@@ -1,6 +1,8 @@
-# Stage32 32-03 multibranch — canonical folder (NO CREDIT)
+# Stage32 32-03 multibranch（credit 0）
 
-## 普段見るのはここだけ（2026-12-21追加）
+## 普段見るのは `main/` だけ
+
+stage32-03「真ん中」の作業場所は [`main/`](main/README.md) です（2026-12-22 に `MB104/route-E/stage32-03-middle/` から移しました）。
 
 - **最新状態の正本**: [`main/claims/CLAIM-STATUS.md`](main/claims/CLAIM-STATUS.md)
   確定・条件付き・穴あり・未監査・死亡の区別はここが最新。
@@ -8,29 +10,40 @@
 - **入口**: [`main/README.md`](main/README.md)
 - **土台文書の索引**: [`main/foundations/FOUNDATIONS.md`](main/foundations/FOUNDATIONS.md)
 - **帰着と接続**: [`main/reductions/REDUCTIONS-AND-LINKS.md`](main/reductions/REDUCTIONS-AND-LINKS.md)
+- **作業記録**: [`main/work/`](main/work/)
+- **監査記録**: [`main/audits/`](main/audits/)
 
-古い台帳（最新ではない）: [`MB104/route-E/archive/`](MB104/route-E/archive/) の
-`IMPOSSIBLE.md`（2026-12-10で更新停止）、`IMPOSSIBLE-SUBNUMBERS.md`、`IMPOSSIBLE-TYPES.md`。
+## 新しい記録の置き方
 
-新しい状態・索引系ファイルは深い場所に増やさない。作業記録は従来どおりでよい。
-成功したときに「どれがどこにあるか」は、この案内とCLAIM-STATUSから辿れる形を保つ。
+- 新しい記録は `main/` の下に、カテゴリのフォルダ1段で置く（`claims/`、`reductions/`、`foundations/`、`audits/`、`work/`、`home-pc/`、`sources/`）。
+- 日付だけのフォルダや、深い場所（`MB104/route-E/...` の下）には増やさない。
+- 成功したときに「どれがどこにあるか」は、この案内と CLAIM-STATUS から辿れる形を保つ。
 
-**Only canonical location (moved by PR #1846, merged 2026-11-02):**
-`stages/stage32/32-03-multibranch/`
+## 古い記録・移行メモ
 
-Claude sessions: start with `MB104/CLAUDE-START-HERE.md` (navigation only; not an authority).
+普段は読まなくてよい部分です。過去の経緯を調べるときだけ使います。
 
-**今の目標とフォルダの地図（2026-11-19）:** [`MB104/route-E/GOAL.md`](MB104/route-E/GOAL.md)（記録のみ、credit 0）。
+### 古い入口と台帳
 
-- `STATE.json`, `MISSION.json`, `PREFLIGHT.json`, `LIVE.json`, `fib/`: historical/frozen control records; current location references updated, frozen audit/credit statuses unchanged.
-- `MB101/`: retained normalization-profile results and original Python verifier.
-- `MB102/`: retained branch/delta/genus results and original Python verifier.
-- `MB103/`: retained Aut(S) orbit-quotient semantics and original Python verifier.
-- `MB104/`: 107 retained verification/numeric files, historical Genus7 sources and runkeys; original Python source blobs preserved (3 Genus7 files restored byte-exact from `d13afbb1a693a5547bebd31ec6fbcc04a7648f05`).
-- `MB104/drive-research/`: 170 Google Drive research, audits and supporting evidence files, including SHA256SUMS. Google Drive is frozen as of 2026-11-02; this copy is the final read-only reference and GitHub is the sole authority.
+- 古い台帳（最新ではない）: [`MB104/route-E/archive/`](MB104/route-E/archive/) の `IMPOSSIBLE.md`（2026-12-10 で更新停止）、`IMPOSSIBLE-SUBNUMBERS.md`、`IMPOSSIBLE-TYPES.md`。
+- route E の目標とフォルダの地図（2026-11-19）: [`MB104/route-E/GOAL.md`](MB104/route-E/GOAL.md)（記録のみ、credit 0）。
+- MB104 の起動メモ（2026-11-02）: [`MB104/CLAUDE-START-HERE.md`](MB104/CLAUDE-START-HERE.md)（案内のみ、正本ではない）。
+- route-E 直下の土台文書（E01〜E52、AUDIT-CLAUDE-*）と日付ごとの写し `claude-threads-20261217/`・`claude-threads-20261218/` は `MB104/route-E/` に残しています。`main/` の文書から参照しています。
 
-The former `stages/stage32/final-chain/32-03-multibranch/` tree is **removed**, with **no symlink, alias or duplicate corpus**. Previous `stages/stage32/mb101/`, `mb102/` and `mb103/` shallow archive copies are also removed. Older commits on `main` and historical PRs still retain their immutable provenance.
+### フォルダの中身
 
-**Deferred repair when execution is actually needed.** Python sources here are the exact pre-migration Git blobs, NOT adapted executable relocations. MB101–MB104 Python source blobs and historical source locks are unchanged. Stage32 current routing pointers and relocated STATE path metadata now point to the canonical directory; Python repository-root depth, some source-locked historical execution assumptions, and GitHub Actions have not been fully runtime-migrated. They may fail if invoked from this new location or if a workflow attempts to run. No workflow wiring/CI remediation or verifier replay is included by user direction (`stage32-main-startup-authority.yml` was disabled in repository settings on 2026-11-02; `stage32-claim-frontier-integrity.yml` remains active). Do not run old workflows as if this migration were a validated runtime relocation. Repair only the needed entrypoints and their locks, then test on an exact head before release.
+- `STATE.json`、`MISSION.json`、`PREFLIGHT.json`、`LIVE.json`、`fib/`: 過去の制御記録で凍結済み。場所の参照だけ更新し、凍結した監査・credit の状態は変えていない。
+- `MAIN-START-HERE.md`: `stage32mainbatch` が選ぶ内部の実行契約。普段の入口ではない。
+- `MB101/`: 正規化プロファイルの保持結果と元の Python 検証器。
+- `MB102/`: 枝・delta・種数の保持結果と元の Python 検証器。
+- `MB103/`: Aut(S) 軌道商の意味づけと元の Python 検証器。
+- `MB104/`: 保持した検証・数値ファイル107件、Genus7 の過去の資料と runkey。元の Python ソースは保存（Genus7 の3ファイルは `d13afbb1a693a5547bebd31ec6fbcc04a7648f05` からバイト一致で復元）。
+- `MB104/drive-research/`: Google Drive の研究・監査・証拠ファイル170件（SHA256SUMS つき）。Drive は 2026-11-02 に凍結し、この写しが最終の読み取り専用版。正本は GitHub だけ。
 
-This is solely a search/storage reorganization. No mathematical evidence is credited or excluded, no frozen audit is released, no receiver/effectivity/theorem/endpoint claim is promoted, and no merge is authorized by this README.
+### 2026-11-02 の移行（PR #1846）の注意
+
+- このフォルダ `stages/stage32/32-03-multibranch/` が唯一の正規の場所です。前の `stages/stage32/final-chain/32-03-multibranch/` は削除し、シンボリックリンク・別名・複製は置いていません。前の `stages/stage32/mb101/`・`mb102/`・`mb103/` の浅い写しも削除済み。過去のコミットと PR には出所が残っています。
+- ここの Python ソースは移行前の Git blob そのままで、新しい場所で動くように直したものではありません。MB101〜MB104 の Python ソースと過去のソースロックは変えていません。Stage32 の現行の案内ポインタと STATE のパス情報はこのフォルダを指しますが、Python のリポジトリ根の深さ、ソースロックされた過去の実行の前提、GitHub Actions は実行時の移行が済んでいません。この場所から呼んだり、ワークフローが走ったりすると失敗することがあります。
+- ユーザーの指示で、ワークフローの配線・CI の修正・検証器の再実行は含めていません（`stage32-main-startup-authority.yml` は 2026-11-02 にリポジトリ設定で無効化、`stage32-claim-frontier-integrity.yml` は有効のまま）。古いワークフローを、検証済みの移行であるかのように走らせないこと。実行が本当に必要になったら、必要な入口とそのロックだけを直し、exact head で試してから使う。
+
+この案内は場所の整理だけです。数学の証拠を認めたり外したりせず、凍結した監査を解かず、受け手・有効性・定理・端点の主張を昇格させず、マージも許可しません。
