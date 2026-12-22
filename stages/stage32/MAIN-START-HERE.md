@@ -20,7 +20,7 @@ Open the formal `ROADMAP.md` section for the selected unit only when its mathema
 
 `CURRENT.json` owns only the compact current-status projection. This file owns dispatch policy.
 
-- 32-01 is complete and retained.
+- 32-01 is complete and retained: it fixed the windows (`d<=176` / `d<=192`) and the population, and there is no separate 32-01 work left to run (178 is a row count, not a degree). Where formal documents say the census is incomplete, that means only the formal discharge of ledger rows (`FULL_D176_D192_NUMERICAL_ORBIT_CENSUS=false`); what remains is binding the 32-02 leaf evidence to those rows once 32-02 reaches the top of the windows.
 - 32-02 is primary.
 - 32-03 is parallel.
 - 32-04 waits for both.
