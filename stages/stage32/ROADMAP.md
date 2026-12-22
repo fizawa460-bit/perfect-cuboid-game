@@ -175,6 +175,8 @@ R29_LG2=DISCHARGED
 
 Effectivity is intentionally **not** credited here.
 
+> **Current-status note (2026-12-22).** 32-01 is complete and retained as a work lane: it fixed the `d<=176` / `d<=192` windows and the population (178 is a row count, not a degree), and there is no separate 32-01 work left to run. The criterion above and `FULL_D176_D192_NUMERICAL_ORBIT_CENSUS=false` concern only the formal discharge of ledger rows; what remains is binding the 32-02 leaf evidence to those rows once 32-02 reaches the top of the windows. Read "formal discharge still awaits the completed 32-01 census" in the dated notes below in that sense only.
+
 #### 32-01 stop rule
 
 If the complete enumeration cannot be made tractable with the existing exact lattice and current tools, expose the first precise missing algorithmic reduction as a smaller Class-2 leaf. Do not relabel a CAS/runtime limitation as Class 3.
@@ -347,7 +349,7 @@ STAGE32_CLOSED=true
 The formal dependency is:
 
 ```text
-32-01 complete
+32-01 complete and retained (no separate work; see note in §32-01)
    |
    +--> 32-02 --+
    |           |

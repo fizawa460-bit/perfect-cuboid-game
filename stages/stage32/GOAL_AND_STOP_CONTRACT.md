@@ -18,10 +18,10 @@ Stage32 is not complete when one d16 norm bound closes. The inherited audited fi
 
 The dependency structure is **not** a strict 32-01 -> 32-02 -> 32-03 chain:
 
-- `32-01`: complete the required unibranch numerical orbit census over the frozen `d<=176 / d<=192` windows, after first applying any hostile-audited literature receiver reductions to define the exact residual production population; then set `FULL_D176_D192_NUMERICAL_ORBIT_CENSUS=true` and only the numerical component of `R29-LG2` complete.
+- `32-01`: complete and retained. It fixed the frozen `d<=176 / d<=192` windows and the population (178 is a row count, not a degree), and there is no separate 32-01 work left to run. `FULL_D176_D192_NUMERICAL_ORBIT_CENSUS=false` below refers only to the formal discharge of ledger rows; what remains is binding the 32-02 leaf evidence to those rows once 32-02 reaches the top of the windows, at which point that flag and only the numerical component of `R29-LG2` can be set complete.
 - `32-03`: complete the separately firewalled multibranch-at-node ledger `R29-LG2-MB`. This unit may run after or in parallel with `32-01` when resource and evidence safety permit, exactly as the active controller allows.
 - `32-02`: after `32-01`, rigorously dispose every numerical survivor by effectivity / boundary / explicit-carrier evidence until `UNKNOWN_EFFECTIVITY_SURVIVOR_COUNT=0`; only then may `R29-LG2` and `R29-LG2-EFF` be discharged.
-- `32-04`: blocked until **32-01, 32-02, and 32-03 are all complete**; then synthesize the low-genus carrier result and final certificate required by the active controller.
+- `32-04`: blocked until **32-02 and 32-03 are complete** (32-01 is already complete and retained, above); then synthesize the low-genus carrier result and final certificate required by the active controller.
 - `32-05`: after 32-04, hostile audit the integrated result. Only after all required closure criteria pass may `STAGE32_CLOSED=true`.
 
 None of these steps by itself proves Perfect Cuboid existence or nonexistence.
