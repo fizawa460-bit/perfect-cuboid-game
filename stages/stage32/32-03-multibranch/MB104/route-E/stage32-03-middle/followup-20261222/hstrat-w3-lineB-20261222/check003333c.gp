@@ -1,0 +1,11 @@
+hx=x^8-14*x^5+7*x^4+42*x^3-42*x^2-14*x+21;
+h=subst(hx,x,y);
+K=nfinit(h);
+print("h over stem Q(r) factor degrees: ",apply(z->poldegree(z),Vec(nffactor(K,hx)[,1])));
+print("x^2+1 over stem: ",apply(z->poldegree(z),Vec(nffactor(K,x^2+1)[,1])));
+C=polcompositum(h,y^2+1);
+print("compositum degrees: ",apply(z->poldegree(z),Vec(C)));
+h2=C[1];
+K2=nfinit(h2);
+print("Qi(r) degree ",poldegree(h2)," var ",variable(h2));
+print("h over Qi(r) factor degrees: ",apply(z->poldegree(z),Vec(nffactor(K2,hx)[,1])));
