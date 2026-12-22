@@ -9,8 +9,8 @@
 | E25（2列の全次数の方法、命題 M） | `E25-TWO-ROWS-GLOBAL-METHODS-20261119.md`、`e25/` | 約 13 KB | 独立監査 PASS（`e25/audit-20261120/`） | 6行の型の出どころ（(1,1)・(2,2)・(1,3)、§2）、自明な組の除外（命題 M、§5）、解の定義（双有理） |
 | E30（ルートD の量を目標の言葉に訳す、δ のつなぎ） | `E30-ROUTE-D-BRIDGE-TO-TARGET-20261201.md`、`e30/` | 約 18 KB | 独立監査 条件つき PASS（2026-12-03） | δ と h の辞書（§1・§2A）、片側/両側の分け方（§2B）、解の定義 |
 | E44〜E52 | `E44-…` 〜 `E52-…`（9本）、各 `e44/` 〜 `e52/` | — | 下の表 | 下の表 |
-| IMPOSSIBLE.md（捨て案 X01〜X121） | `../../archive/IMPOSSIBLE.md` | 約 44 KB | 作業記録（credit 0） | 死亡した道の一覧（`stage32-03-middle/claims/CLAIM-STATUS.md` §4 から参照） |
-| IMPOSSIBLE-TYPES.md（失敗の型の索引） | `../../archive/IMPOSSIBLE-TYPES.md` | 約 19 KB | 整理のみ | 同上 |
+| IMPOSSIBLE.md（捨て案 X01〜X121） | `../../MB104/route-E/archive/IMPOSSIBLE.md` | 約 44 KB | 作業記録（credit 0） | 死亡した道の一覧（`main/claims/CLAIM-STATUS.md` §4 から参照） |
+| IMPOSSIBLE-TYPES.md（失敗の型の索引） | `../../MB104/route-E/archive/IMPOSSIBLE-TYPES.md` | 約 19 KB | 整理のみ | 同上 |
 | GOAL.md（目標と場合ごとの到達点） | `GOAL.md` | — | — | 目標の定義、6行の出どころの説明 |
 | E10（k=8 の曲線を P¹×P¹ の曲線 W に言い換える＝**Problem W への帰着**） | `E10-K8-COIMAGE-STRUCTURE-AND-BMY-BLIND-SPOT.md` | 約 11 KB | 監査 round 2 PASS（f1ceb4b9、文書の状態行と §末の監査記録） | Problem W の定義（§5）、偶奇の条件（§1・§2）。E25・E30 の監査も §1–2 を前提に読んでいる |
 | E12（小さい双次数の Problem W、Lemma 0、**Lemma R＝次数を固定すれば有限**、核は「次数の上限」だけ） | `E12-PROBLEM-W-SMALL-BIDEGREES-RIGIDITY-AND-THE-CORE.md` | 約 11 KB | **未監査**（文書の状態行が "not audited"）。Lemma 0 は E25・E30 の監査が前提として読み、E30 の監査は余り0の式と「一致」と書いている（Lemma 0 の独立監査ではない）。Lemma R（§4）の独立監査の記録は**無い** | 「上限さえあれば残りは有限計算」（GOAL.md §2）。真ん中の「次数ごとに有限」もここに頼る |

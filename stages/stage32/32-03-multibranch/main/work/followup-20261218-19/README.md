@@ -13,7 +13,7 @@
 - `hstrat-recompute-20261218.md`: D-6 反例の独立再計算（全件一致）。
 - `hstrat-methods-trial-20261218.md`: 方法自体の試行3件（特殊化スイープは診断として生きている、他2件死亡）。
 - `hstrat-p13-repro-*.md` / `hstrat-recompute/p13run/`: p=13 残り5対の独立再現（5対全部確定、不一致0、判定不能0）と新版ソース。
-- 回収物は `../home-pc/pc-results-20261218/`（RESULTS.md 等21ファイル＋回収記録）。
+- 回収物は `../../home-pc/pc-results-20261218/`（RESULTS.md 等21ファイル＋回収記録）。
 
 ## 残る欠落・未監査
 - 大きい生データ（data 約6GB、p13_braid_state 約1.2GB、oddlift 分割出力12,304ファイル、cent 70ファイル）は自宅PC上に残したまま。
