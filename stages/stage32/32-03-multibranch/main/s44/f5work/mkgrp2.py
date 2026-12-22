@@ -1,16 +1,17 @@
-import pickle, sys, itertools
+import pickle, sys, itertools, os
 from fractions import Fraction as Fr
 from math import lcm
 from eng import Eng, build_terms
 from collections import defaultdict
 D=pickle.load(open('d5.pkl','rb'))
-G2,resid=pickle.load(open('groups_rat.pkl','rb'))
+G2,resid=pickle.load(open(os.environ.get('GRP','groups_rat.pkl'),'rb'))
 NV=5; E=Eng(NV)
 byg=defaultdict(list)
 for k,o in enumerate(D): byg[o['g']].append(k)
 def unit(i,m=1,c=0):
     v=[Fr(0)]*(NV+1); v[i]=Fr(m); v[NV]=Fr(c); return tuple(v)
-JS=8
+import os
+JS=int(os.environ.get('JS','40'))
 def write(name,members):
     D2=[]
     den=1
@@ -20,10 +21,10 @@ def write(name,members):
         for k in byg[h]:
             w=D[k]['w']*int(v*den)
             if D[k]['kind']=='START' and len(D[k]['free'])==2:
-                for j in (0,1):
-                    D2.append(dict(D[k],_proj=j)); idx.append(len(D)+len(D2)-1); mu.append(w)
+                for j in range(JS):
+                    D2.append(dict(D[k],_slice=j)); idx.append(len(D)+len(D2)-1); mu.append(w)
                 continue
-            idx.append(k); mu.append(2*w if D[k]['kind']=='START' else -2*w)
+            idx.append(k); mu.append(w if D[k]['kind']=='START' else -w)
     files=[]
     for r in itertools.product((0,1),repeat=5):
         sig=unit(0,2,r[0]); tau=unit(1,2,r[1]); cf=[unit(2+i,2,r[2+i]) for i in range(3)]

@@ -21,6 +21,7 @@ int NV;
 typedef struct { Q c[MAXV+1]; } F;   // affine form: sum c[i]x_i + c[NV]
 typedef struct { Q a[MAXV]; Q b; } Cn;  // a.x <= b
 // ---------- LP: minimize c.x s.t. A x <= b, x free. ret 0 opt,1 inf,2 unb
+static Q LX[MAXV];
 static Q T[MAXC+2][2*MAXV+2*MAXC+2]; static int basis[MAXC+2];
 static int lp_min(const Q*c, Cn*cs, int m, Q*val){
   int n=NV, N=2*n+m, na=0; int art[MAXC]; int isart[MAXC]={0};
@@ -76,6 +77,7 @@ static int lp_min(const Q*c, Cn*cs, int m, Q*val){
     if(phase==1 && na==0) continue;
   }
   Q v=qi(0); for(int i=0;i<m;i++) if(basis[i]<Wc && qsgn(obj[basis[i]])) v=qadd(v,qmul(obj[basis[i]],T[i][Wc]));
+  for(int j=0;j<n;j++){ Q p=qi(0),q=qi(0); for(int i=0;i<m;i++){ if(basis[i]==j) p=T[i][Wc]; if(basis[i]==n+j) q=T[i][Wc]; } LX[j]=qsub(p,q); }
   *val=v; return 0;
 }
 // helpers on forms
@@ -186,6 +188,11 @@ static void rec(Cn*node,int m,int*lst,int nl,Q base,int depth){
       branch2(node,m,ge(&g,qi(1)),le(&g,qi(0)),nlst,nn,nbase,depth); free(nlst); return; }
     if((s1!=0||qsgn(a)<=0)&&(s2!=0||qsgn(b)>=0)){ branch3(node,m,&WALL[w],nlst,nn,nbase,depth); free(nlst); return; }
   }
+  { Q mv; int st0=minf(node,m,&acc,&mv); if(st0==2){ Q zz[MAXV]; for(int j=0;j<NV;j++) zz[j]=qi(0); Q vv; lp_min(zz,node,m,&vv); st0=0; }
+    if(st0==0 && depth<400){ int fi=-1; for(int j=0;j<NV;j++) if(LX[j].d!=1){fi=j;break;}
+      if(fi>=0){ I fl=LX[fi].n/LX[fi].d; if(LX[fi].n<0 && LX[fi].n%LX[fi].d) fl--; F g; for(int i=0;i<=NV;i++) g.c[i]=qi(i==fi);
+        branch2(node,m,le(&g,mk(fl,1)),ge(&g,mk(fl+1,1)),nlst,nn,nbase,depth); free(nlst); return; } } }
+  { Q mv; int st=minf(node,m,&acc,&mv); fprintf(stderr,"st %d mv %lld/%lld X",st,(long long)mv.n,(long long)mv.d); for(int j=0;j<NV;j++) fprintf(stderr," %lld/%lld",(long long)LX[j].n,(long long)LX[j].d); fprintf(stderr,"\nACC"); for(int j=0;j<=NV;j++) fprintf(stderr," %.6g",(double)acc.c[j].n/(double)acc.c[j].d); fprintf(stderr,"\n"); }
   bad++;
   fprintf(stderr,"BAD leaf depth %d m %d\n",depth,m);
   for(int i=0;i<m;i++){ for(int j=0;j<NV;j++) fprintf(stderr,"%lld/%lld ",(long long)node[i].a[j].n,(long long)node[i].a[j].d); fprintf(stderr,"<= %lld/%lld\n",(long long)node[i].b.n,(long long)node[i].b.d); }

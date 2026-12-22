@@ -21,6 +21,7 @@ out.append(f"TERMS {len(T)}")
 for t in T:
     cnt=t['cnt']
     typ=0 if cnt is None else (2 if cnt=='2D' else 1)
+    assert abs(int(t["mu"]))<2**60, "mu overflow"
     out.append(f"T {int(t['mu'])} {typ} {len(t['conds'])}")
     for g in t['conds']:
         d,ints=form(g); out.append(" ".join(map(str,[d]+ints)))
