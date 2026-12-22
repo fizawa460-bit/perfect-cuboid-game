@@ -227,7 +227,7 @@ mだけの組合せなのでそのまま使える。ただし全型で見ると�
 
 ## 6. PR案（未作成、承認待ち）
 
-- 対象: `stages/stage32/32-03-multibranch/MB104/route-E/stage32-03-middle/`
+- 対象: `stages/stage32/32-03-multibranch/main/`
   - `reductions/REDUCTIONS-AND-LINKS.md`: §2.1手順1を行2=(定理D＋定理R、P-1・P-6)に訂正、
     §3表の「行2はR₂相当が未確認」と§5の該当行を削除／訂正。§4に部品ごとの
     移り方（本稿§2.2の表）と行2異次数の未確認を追記。
