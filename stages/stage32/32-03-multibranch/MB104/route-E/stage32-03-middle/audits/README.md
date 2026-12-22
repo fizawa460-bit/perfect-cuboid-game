@@ -8,6 +8,8 @@
 | `audit2-scripts/` | 同上 | 監査用スクリプト。`classes.py` が数字の組ごとの O 類の数（(C2) が要る組の数 p=5:2、7:3、11:10、13:15、17:30、19:39、23:65）を数える。`hurw_ind.py` は層の大きさ（フルヴィッツ数）、`stab.py`・`pgl5.py`・`x157.py`・`z20chk.py` は各項目の確認 |
 | `AUDIT-3-RESULT.md` | 2026-12-14 | p=11 (C2) 16対（PASS）、oddlift（PASS）、0055/0505 と §71（PASS）、p=13 (C2) 19対（PASS）、Z70・Z71（条件つき PASS） |
 | `audit3-scripts/` | 同上 | 監査用の自前の数え上げ（`ol.c` ほか）と出力（`r_13_*`、`p13_l29_k5/`） |
+| `AUDIT-PR1954-1958.md` | 2026-12-22 | 別AIの PR #1954〜#1958 の独立監査。FAILなし、閉じた行は6行中1行のまま。K08一般p・τ・前提2'・Σ訂正・003333反例・原始性境界・Q16 は PASS、下限組み立て・D01・W3判定17/2/0 は条件つきPASS（121233 Ω1456 の既約性の理由づけに誤り、結論は nffactor から救える）、野生慣性・MathWorld 原稿は未監査 |
+| `pr1954-1958-scripts/` | 同上 | 監査用の自作スクリプト。`k08_indep.py`（Cartier 行列を直接計算して det≠0 を確認）、`octa.py`・`fullstab.py`（型を保つ底対称性の位数） |
 
 文中の `/mnt/project-files/audit2-scripts/` などのパスは、このフォルダの `audit2-scripts/` などに当たります。
 
