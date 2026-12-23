@@ -110,6 +110,14 @@ class Node:
         """'ge' if f>=0 on the node's integer points, 'lt' if f<0 there, None if undetermined"""
         if fconst(f): return 'ge' if f[-1] >= 0 else 'lt'
         if f in s.known: return s.known[f]
+        if not fint(f):
+            import math
+            D = 1
+            for x in f: D = D * x.denominator // math.gcd(D, x.denominator)
+            g = fscal(f, D)
+            r = s.sign(g)
+            if r is not None: s.known[f] = r
+            return r
         r = s._sign(f)
         if r is not None: s.known[f] = r
         return r
@@ -128,7 +136,13 @@ class NeedBranch(Exception):
 def ge(node, f):
     """decide f >= 0 on node (exactly); raise NeedBranch if undetermined"""
     r = node.sign(f)
-    if r is None: raise NeedBranch(f)
+    if r is None:
+        if not fint(f):
+            import math
+            D = 1
+            for x in f: D = D * x.denominator // math.gcd(D, x.denominator)
+            f = fscal(f, D)
+        raise NeedBranch(f)
     return r == 'ge'
 
 def argbest(node, forms, larger):
@@ -143,89 +157,76 @@ def argbest(node, forms, larger):
     # verify best dominates all (ge proven pairwise along the chain is transitive only if each comparison decided)
     return best
 
+class NeedResidue(Exception):
+    def __init__(s, X, d): s.X = X; s.d = d
+
+def floor_div(node, X, d, n):
+    """floor(X/d) as an affine form exact on the node's lattice points (X integral form, d>=1)"""
+    if d == 1: return X
+    if all(x % d == 0 for x in X[:-1]): r = X[-1] % d
+    else:
+        key = ('mod', X, d)
+        if key not in node.known: raise NeedResidue(X, d)
+        r = node.known[key]
+    return fscal(fadd(X, ONEf(n), -r), Fr(1, d))
+
 def count_poly(node, rows, n):
-    """rows: list of (g, (c0,c1)) with g affine in q, c in {-1,0,1}^2, meaning g - c.z >= 0.
-    returns exact poly of #{z} valid on node (raise NeedBranch otherwise)."""
-    # param-only rows
+    """rows: list of (g, (c0,c1)) integral, meaning g - c.z >= 0, with |c_w|<=1 for the inner variable.
+    returns the exact polynomial of #{z in Z^2} valid on the node (raise NeedBranch/NeedResidue otherwise)."""
     for g, c in rows:
         if c == (0, 0):
             if not ge(node, g): return {}
-    o, w = 0, 1
-    if any(abs(c[w]) > 1 for g, c in rows) or any(c[w] != int(c[w]) or c[o] != int(c[o]) for g, c in rows):
-        o, w = 1, 0
-    LO, UP, ZL, ZU = [], [], [], []   # inner lines: (const form, slope) value = form + slope*z ; outer bounds forms
+    ow = rows_good(rows)
+    if ow is None: raise ValueError('rows not normalized')
+    o, w = ow
+    one = ONEf(n)
+    LO, UP, ZL, ZU = [], [], [], []
     for g, c in rows:
-        co, cw = c[o], c[w]
-        if cw == 1: UP.append((g, -co))             # z_w <= g - co z_o
-        elif cw == -1: LO.append((fscal(g, -1), co))  # z_w >= -g + co z_o
+        co, cw = int(c[o]), int(c[w])
+        if cw == 1: UP.append((g, -co))
+        elif cw == -1: LO.append((fscal(g, -1), co))
         elif cw == 0 and co != 0:
-            if co == 1: ZU.append(g)                 # z_o <= g
-            elif co == -1: ZL.append(fscal(g, -1))   # z_o >= -g
-            else: raise ValueError('outer coef')
+            if co > 0: ZU.append(floor_div(node, g, co, n))                       # z <= floor(g/co)
+            else: ZL.append(fscal(floor_div(node, g, -co, n), -1))               # z >= -g/(-co) -> -floor(g/(-co))
         elif cw != 0: raise ValueError('inner coef %s' % (c,))
     if not LO or not UP: raise ValueError('unbounded polygon (inner)')
-    # implied outer bounds from L(z) <= U(z)
     for fu, su in UP:
         for fl, sl in LO:
             d = su - sl     # U-L = (fu-fl) + d z >= 0
-            if d < 0:
-                if d != -1: raise ValueError('implied denominator')
-                ZU.append(fadd(fu, fl, -1))
-            elif d > 0:
-                if d != 1: raise ValueError('implied denominator')
-                ZL.append(fadd(fl, fu, -1))
+            X = fadd(fu, fl, -1)
+            if d < 0: ZU.append(floor_div(node, X, -d, n))                       # z <= floor(X/(-d))
+            elif d > 0: ZL.append(fscal(floor_div(node, X, d, n), -1))           # z >= ceil(-X/d) = -floor(X/d)
     if not ZL or not ZU: raise ValueError('unbounded polygon')
     A = ZL[argbest(node, ZL, True)]
     B = ZU[argbest(node, ZU, False)]
     total = {}
     a = A
-    # sweep z from a to B
-    for _guard in range(50):
-        # is interval nonempty?  B - a >= 0
+    for _guard in range(60):
         if not ge(node, fadd(B, a, -1)): break
-        # active upper / lower at z=a
         Uat = [fadd(f, fscal(a, sl)) for f, sl in UP]
         Lat = [fadd(f, fscal(a, sl)) for f, sl in LO]
         ju = argbest(node, Uat, False)
         il = argbest(node, Lat, True)
         fu, su = UP[ju]; fl, sl_ = LO[il]
-        # f(z) = fu + su z - fl - sl z + 1 = F0 + s z
-        F0 = fadd(fadd(fu, fl, -1), tuple([Fr(0)] * n + [Fr(1)])); s = su - sl_
-        # candidate ends (last z of this piece): crossing points, zero of f, B
+        F0 = fadd(fadd(fu, fl, -1), one); s = su - sl_
         cands = [B]
-        for k, (f2, s2) in enumerate(UP):
-            if s2 < su:   # U_k decreases faster: becomes smaller after crossing  z* = (f2 - fu)/(su - s2)
-                d = su - s2
-                if d != 1: raise ValueError('denominator %s' % d)
-                cands.append(fadd(f2, fu, -1))      # last z with U_ju <= U_k is floor(z*) = z* (d=1)
-        for k, (f2, s2) in enumerate(LO):
-            if s2 > sl_:
-                d = s2 - sl_
-                if d != 1: raise ValueError('denominator %s' % d)
-                cands.append(fadd(fl, f2, -1))      # L_k(z) <= L_il(z) iff z <= (fl - f2)/(s2-sl)
-        # sign of f at a
+        for f2, s2 in UP:
+            if s2 < su: cands.append(floor_div(node, fadd(f2, fu, -1), su - s2, n))
+        for f2, s2 in LO:
+            if s2 > sl_: cands.append(floor_div(node, fadd(fl, f2, -1), s2 - sl_, n))
         fa = fadd(F0, fscal(a, s))
         if not ge(node, fa):
-            # f(a) < 0
-            if s <= 0: break       # concave piece decreasing: count ends (f concave overall)
-            # f increases: skip to first z with f >= 0 : z >= ceil(-F0/s)
-            if s != 1: raise ValueError('slope %s' % s)
-            newa = fscal(F0, -1)   # z >= -F0
-            # but crossing candidates before newa? f is concave: min of lines; f increasing here means
-            # lines are increasing; crossing to another piece may happen; keep it simple: restart at newa
+            if s <= 0: break
+            newa = fscal(floor_div(node, F0, s, n), -1)        # first z with F0 + s z >= 0 : ceil(-F0/s)
             a = newa
             continue
-        if s < 0:
-            if s != -1: raise ValueError('slope %s' % s)
-            cands.append(F0)      # f(z) >= 0 iff z <= F0
-        # end of piece = min of candidates
+        if s < 0: cands.append(floor_div(node, F0, -s, n))      # last z with F0 + s z >= 0
         e = cands[argbest(node, cands, False)]
-        # piece z in [a, e]: sum of (F0 + s z) = (e-a+1)(F0 + s(a+e)/2)
-        cnt = fadd(fadd(e, a, -1), tuple([Fr(0)] * n + [Fr(1)]))
+        cnt = fadd(fadd(e, a, -1), one)
         mid = fadd(F0, fscal(fadd(a, e), Fr(s, 2)))
         total = padd(total, pmul_aff(cnt, mid))
         if e is B: break
-        a = fadd(e, tuple([Fr(0)] * n + [Fr(1)]))
+        a = fadd(e, one)
     else:
         raise ValueError('sweep guard')
     return total
@@ -347,6 +348,29 @@ def solve(T, cons, n, log=None, maxnodes=100000, state=None):
 
 # ---------------- generic terms (nf = 0,1,2) ----------------
 ONEf = lambda n: tuple([Fr(0)] * n + [Fr(1)])
+import itertools as _it
+_UNIMOD = [((a, b), (c, d)) for a, b, c, d in _it.product(range(-2, 3), repeat=4) if a * d - b * c in (1, -1)]
+_UNIMOD.sort(key=lambda M: sum(abs(x) for r in M for x in r))
+def rows_good(rows):
+    """count_poly can handle these rows exactly: some orientation with all inner coefficients in {-1,0,1}"""
+    best = None
+    for o, w in ((0, 1), (1, 0)):
+        if any(abs(c[w]) > 1 for g, c in rows): continue
+        if any(c[o] != int(c[o]) or c[w] != int(c[w]) for g, c in rows): continue
+        sl = [(-c[o] if c[w] == 1 else c[o]) for g, c in rows if c[w] != 0]
+        spread = (max(sl) - min(sl)) if sl else 0
+        oc = max([abs(c[o]) for g, c in rows if c[w] == 0] + [1])
+        cost = spread + oc
+        if best is None or cost < best[0]: best = (cost, (o, w))
+    return best[1] if best else None
+def normalize_rows(rows):
+    """find unimodular M (z = M z') making the rows good; returns transformed rows or None"""
+    if rows_good(rows): return rows
+    for M in _UNIMOD:
+        new = [(g, (c[0] * M[0][0] + c[1] * M[1][0], c[0] * M[0][1] + c[1] * M[1][1])) for g, c in rows]
+        if rows_good(new): return new
+    return None
+
 def soft_ge(node, f):
     r = node.sign(f)
     return r == 'ge'
@@ -360,7 +384,12 @@ def count_any(node, nf, rows, n, mu=-1):
     """exact count, or a valid bound in the direction that keeps sum mu*count >= ... sound:
        for mu>0 a lower bound, for mu<0 an upper bound (only where exactness is impossible)."""
     if nf == 2:
-        if mu > 0 and not shape_ok(rows): return {}       # positive term dropped (lower bound 0)
+        if rows_good(rows) is None:
+            nr = normalize_rows(rows)
+            if nr is None:
+                if mu > 0: return {}                       # positive term dropped (lower bound 0)
+                raise ValueError('no unimodular normalization')
+            rows = nr
         try:
             return count_poly(node, rows, n)
         except ValueError:
@@ -408,6 +437,16 @@ def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None):
     """T: list of (mu, nf, rows). DFS branch and bound; optional checkpoint file for resuming."""
     stack = [(cons, {})] if state is None else state
     nodes = 0; leaves = 0; fails = []; t_last = time.time()
+    T2 = []
+    for mu, nf, rows in T:
+        if nf == 2:
+            nr = normalize_rows(rows)
+            if nr is None:
+                if mu > 0: continue
+                raise ValueError('no unimodular normalization for a negative term')
+            rows = nr
+        T2.append((mu, nf, rows))
+    T = T2
     while stack:
         c, kn = stack.pop(); nodes += 1
         node = Node(c, n, kn)
@@ -425,11 +464,16 @@ def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None):
             else:
                 stack.append((c + [f], k1)); stack.append((c + [fscal(f, -1)], dict(node.known)))
             continue
+        except NeedResidue as nr:
+            for r in range(nr.d):
+                k1 = dict(node.known); k1[('mod', nr.X, nr.d)] = r
+                stack.append((c, k1))
+            continue
         leaves += 1
         ok = handelman(F, c, n)
         if not ok: fails.append((c, F))
         if log and leaves % 100 == 0: print('leaf', leaves, 'nodes', nodes, 'fails', len(fails), 'stack', len(stack), flush=True, file=log)
         if ckpt and time.time() - t_last > 300:
-            pickle.dump(([(cc, {}) for cc, _ in stack], nodes, leaves, fails), open(ckpt + '.tmp', 'wb')); os.replace(ckpt + '.tmp', ckpt); t_last = time.time()
+            pickle.dump(([(cc, {k: v for k, v in kk.items() if isinstance(k, tuple) and k and k[0] == 'mod'}) for cc, kk in stack], nodes, leaves, fails), open(ckpt + '.tmp', 'wb')); os.replace(ckpt + '.tmp', ckpt); t_last = time.time()
         if nodes > maxnodes: break
     return nodes, leaves, fails, stack
