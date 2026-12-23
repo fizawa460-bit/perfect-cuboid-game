@@ -3,6 +3,21 @@ import pickle, sys
 from fractions import Fraction as Fr
 from math import lcm
 T,dom,walls=pickle.load(open(sys.argv[1],'rb'))
+import os
+if os.environ.get('MERGE'):
+    from collections import OrderedDict
+    def _key(t):
+        cnt=t['cnt']
+        if cnt is None: k2=None
+        elif cnt=='2D': k2=('2D',repr(t.get('raw',{}).get('cons')) ,id(t))
+        else: k2=(tuple(sorted(map(repr,cnt[0]))),tuple(sorted(map(repr,cnt[1]))))
+        return (tuple(sorted(map(repr,t['conds']))),k2)
+    M=OrderedDict()
+    for t in T:
+        k=_key(t)
+        if k in M: M[k]=dict(M[k],mu=M[k]['mu']+t['mu'])
+        else: M[k]=dict(t)
+    T=[t for t in M.values() if t['mu']!=0]
 NV=len(dom[0][0])
 def form(g):  # g tuple of Fractions length NV+1 -> (den, ints)
     d=1
