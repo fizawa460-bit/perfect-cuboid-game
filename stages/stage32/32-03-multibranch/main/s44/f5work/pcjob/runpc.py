@@ -10,7 +10,7 @@ ids=[int(x) for x in sys.argv[4:]] or sorted(G)
 os.makedirs('out',exist_ok=True)
 prove=os.path.join(here,'prove.exe' if os.name=='nt' else 'prove')
 src=open('mkgrp2.py').read().replace("fn=f'/tmp/c_{name}_","fn=f'out/c_{name}_")
-os.environ['GRP']=grp; os.environ.setdefault('JS','40')
+os.environ['GRP']=grp; os.environ.setdefault('JS','40'); os.environ.setdefault('MERGE','1')
 def make(gid):
     g={'__name__':'mk'}; exec(src,g)
     return g['write']('g'+str(gid),g['G2'][gid])
