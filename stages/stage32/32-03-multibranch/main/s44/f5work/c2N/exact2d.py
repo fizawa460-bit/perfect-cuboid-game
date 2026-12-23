@@ -86,6 +86,19 @@ def std_max(cols, rhs, obj):
     if st == 'unb': return ('unb', None)
     return ('opt', sum(obj[basis[i]] * T[i][-1] for i in range(m) if basis[i] < N))
 
+def fast_std_max(cols, rhs, obj):
+    try:
+        import numpy as _np
+        from fastlp import _simplex_std, verify_basis
+        A = _np.array([[float(c[i]) for c in cols] for i in range(len(rhs))])
+        st, basis = _simplex_std(A, _np.array([float(x) for x in rhs]), _np.array([float(x) for x in obj]))
+        if st == 'opt':
+            v = verify_basis(cols, rhs, obj, basis)
+            if v is not None: return ('opt', v)
+    except Exception:
+        pass
+    return std_max(cols, rhs, obj)
+
 class Node:
     def __init__(s, cons, n, known=None):
         s.cons = list(cons)   # list of affine forms f with f(q) >= 0
@@ -97,7 +110,7 @@ class Node:
         key = f
         if key in s.cache: return s.cache[key]
         cols = [list(g[:-1]) for g in s.cons]
-        st = std_max(cols, list(f[:-1]), [-g[-1] for g in s.cons])
+        st = fast_std_max(cols, list(f[:-1]), [-g[-1] for g in s.cons])
         if st[0] == 'inf': r = None        # f unbounded below on the (nonempty) node
         elif st[0] == 'unb': r = 'inf'     # dual unbounded: node empty
         else: r = st[1] + f[-1]
@@ -281,7 +294,20 @@ def handelman(P, cons, n):
         for j in range(i, len(cons)):
             cols.append(pmul_aff(cons[i], cons[j]))
     C = [[col.get(k, Fr(0)) for k in keys] for col in cols]
-    ok, sol = feas_std(C, [P.get(k, Fr(0)) for k in keys])
+    rhs = [P.get(k, Fr(0)) for k in keys]
+    sol = None
+    try:
+        import numpy as _np
+        from fastlp import _simplex_std, feas_basis
+        A = _np.array([[float(C[j][i]) for j in range(len(C))] for i in range(len(keys))])
+        bb = _np.array([float(x) for x in rhs])
+        sc = max(1.0, float(_np.abs(bb).max()))
+        st, basis = _simplex_std(A, bb / sc, _np.zeros(len(C)))
+        if st == 'opt': sol = feas_basis(C, rhs, basis)
+    except Exception:
+        sol = None
+    if sol is not None: ok = True
+    else: ok, sol = feas_std(C, rhs)
     if ok:   # verify identity exactly
         R = {}
         for k, x in sol.items(): R = padd(R, cols[k], x)
