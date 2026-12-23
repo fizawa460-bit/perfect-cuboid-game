@@ -40,6 +40,7 @@
 | `claims/CLAIM-STATUS.md` | 主な主張の状態（確定／条件付き／未監査／死亡）、死亡した道の根拠と再試行条件 |
 | `reductions/REDUCTIONS-AND-LINKS.md` | 6行の定義、素数・合成数の正確な形、部品が証明できたらどの行がどう閉じるか、部品どうしのつなぎ目（未確認のもの） |
 | `reductions/LEMMA-R-FIXED.md` | 補題R（P-4）の Σ・Gal・「悪い」を1通りに固定した版と、X151 で使う形（2026-12-23、未監査） |
+| `reductions/X152-STEP1-BRIDGE.md` | X152′ 段1の穴: 一致点 C で濃くした脚なら安定化群がちょうど一致する（G_K 同変な全単射が出る）。代わりに (C2)・(C1) は濃くした層の主張になる（2026-12-23、未監査） |
 | `REQUEST-ANSWERS.md` | 12-18 の依頼（1〜4節）の問いごとに、答えの場所と、答えが「無い／未確認」の点 |
 | `foundations/FOUNDATIONS.md` | 土台文書（E19 §7〜§17、E25、E30、E44〜E52、IMPOSSIBLE.md）と、Problem W への帰着（E10）・次数ごとの有限性（E12 Lemma R、未監査）の場所。**どれも main にあり、欠落なし** |
 | `audits/` | AUDIT-PR1954-1958.md（PR #1954〜#1958 の独立監査、2026-12-22）、AUDIT-2-RESULT.md（X158 FAIL の監査、数字の組の数え直し）、AUDIT-3-RESULT.md（p=11 16対・p=13 19対ほか）と監査用スクリプト（「層の大きさは数字の組だけで決まる」は `audit2-scripts/hurw_ind.py` が層の大きさ、`classes.py` が類の数を出して確かめる。確かめ方は `audits/README.md`） |
