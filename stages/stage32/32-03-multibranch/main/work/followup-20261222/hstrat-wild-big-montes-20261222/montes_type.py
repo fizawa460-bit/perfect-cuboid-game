@@ -260,23 +260,60 @@ class TypeState:
         return X
 
     def construct_next_Phi(self, st):
-        """Phi_next from stage st (Phi, lam, phi_next).  Uniformizer
-        pi = tau if DB=3 else 5; scale pi^{s_num (f-k)}."""
+        """Phi_next from stage st.  Term k: C_k * Phi^{e k} where C_k
+        has v_i-valuation e*lam*(f-k) and unit residue phi_next[k].
+        C_k = Teich(c/unit(monomial)) * monomial, monomial =
+        pi^a prod_{j<i} Phi_j^{b_j} with matching valuation."""
         Phi, lam, phi_next = st['Phi'], st['lam'], st['phi_next']
-        e = lam.denominator
+        e = st.get('e_i', lam.denominator)
         f = pdeg(phi_next)
-        s_num = int(e * lam)
+        i = self.stages.index(st) + 1
         Phi_e = ppow(Phi, e)
         out = []
         for k in range(f + 1):
             c = phi_next[k] if k < len(phi_next) else (0, 0)
             if c == (0, 0):
                 continue
-            Ck = self.teichmuller(c)
+            V = e * lam * (f - k)
+            # monomial search: pi^a prod_{j<i} Phi_j^{b_j}, v_i = V
+            prev = self.stages[:i - 1]
+            mono = None
+            def search(idx, rem, cur):
+                nonlocal mono
+                if mono is not None:
+                    return
+                if idx == len(prev):
+                    if rem.denominator == 1 and rem >= 0:
+                        a = int(rem)
+                        scale = rtau_pow(a) if DB == 3 else \
+                            (pow(5, a, self.mod),)
+                        mono = [rmul(x, scale) for x in cur] \
+                            if cur else [scale]
+                    return
+                stj = prev[idx]
+                bj_max = stj.get('e_i', stj['lam'].denominator) * \
+                    pdeg(stj['phi_next'])
+                for bj in range(bj_max):
+                    if bj * stj['lam'] > rem:
+                        break
+                    search(idx + 1, rem - bj * stj['lam'],
+                           pmul(cur, ppow(stj['Phi'], bj))
+                           if bj else cur)
+                    if mono is not None:
+                        return
+            search(0, V, [(1,) + (0,) * (DB - 1)])
+            assert mono is not None, ('no monomial', V, i)
+            v_mono, unit_mono = self.val_unit(mono, i)
+            assert v_mono == V, (v_mono, V)
+            # adjust residue: Teich(c / unit_mono) * mono
+            inv = None
+            for a in range(5):
+                for b in range(5 if self.theta else 1):
+                    if self.res_mul(unit_mono, (a, b)) == (1, 0):
+                        inv = (a, b)
+            assert inv is not None
+            Ck = pmul(self.teichmuller(self.res_mul(c, inv)), mono)
             term = pmul(Ck, ppow(Phi_e, k))
-            scale = rtau_pow(s_num * (f - k)) if DB == 3 else \
-                (pow(5, s_num * (f - k), self.mod),)
-            term = [rmul(x, scale) for x in term]
             out = padd(out, term)
         return out
 
@@ -299,7 +336,7 @@ def refine(F, state, m_next, e_prod, indent):
     while True:
         st = state.stages[-1]
         lam, phi_next = st['lam'], st['phi_next']
-        e_i, f_i = lam.denominator, pdeg(phi_next)
+        e_i, f_i = st.get('e_i', lam.denominator), pdeg(phi_next)
         print(f'{indent}stage {len(state.stages)}: degPhi='
               f'{len(st["Phi"])-1} lambda={lam} e_i={e_i} f_i={f_i} '
               f'm_next={m_next} e_prod={e_prod}')
@@ -328,7 +365,7 @@ def refine(F, state, m_next, e_prod, indent):
         # lam_next > e_i f_i lam
         cand = None
         for j1, j2, sl in segs:
-            if j2 - j1 == m_next and -sl > e_i * f_i * lam:
+            if j2 - j1 == m_next and -sl >= e_i * f_i * lam:
                 cand = (j1, j2, sl)
         if cand is None:
             return (f'orbit={wild5(e_prod)} (no segment of length '
@@ -340,8 +377,33 @@ def refine(F, state, m_next, e_prod, indent):
         for j in range(j1, j2 + 1):
             if pts[j][0] is None:
                 assert pts[j1][0] + sl * (j - j1) < state.Aval
-        res, denom = residual_of_segment(pts, j1, j2, sl)
-        assert denom == lam_next.denominator
+        # Lattice residual: value group of v_i is (1/e_prod)Z.
+        # Segment length L, height H; lattice step s=L/gcd(L,H*e_prod),
+        # residual degree gcd(L,H*e_prod).  If residual is a polynomial
+        # in y^t, effective degree divides by t and e_next=L/deg_eff.
+        from math import gcd as _gcd
+        L = j2 - j1
+        H = pts[j1][0] - pts[j2][0]
+        assert (H * e_prod).denominator == 1, (H, e_prod)
+        g = _gcd(L, int(H * e_prod))
+        step = L // g
+        res_lat = []
+        for k in range(g + 1):
+            j = j1 + k * step
+            if pts[j][0] == pts[j1][0] + sl * (j - j1):
+                res_lat.append(pts[j][1])
+            else:
+                res_lat.append((0, 0))
+        t = g
+        while t > 1:
+            if g % t == 0 and all(res_lat[k] == (0, 0)
+                                  for k in range(g + 1) if k % t):
+                break
+            t -= 1
+        res = [res_lat[k * t] for k in range(g // t + 1)]
+        denom = L // (g // t)   # e_next
+        print(f'{indent} lattice g={g} step={step} t={t} '
+              f'res_eff_deg={g // t} e_next={denom}')
         if state.theta:
             facs = factor_f25(res, [(state.theta[0], 0),
                                     (state.theta[1], 0), (1, 0)])
@@ -364,7 +426,8 @@ def refine(F, state, m_next, e_prod, indent):
         alpha_next2 = root_of_linear(phi_next2, state)
         state.stages.append(dict(Phi=Phi_next, lam=lam_next,
                                  phi_next=phi_next2,
-                                 alpha_next=alpha_next2))
+                                 alpha_next=alpha_next2,
+                                 e_i=denom))
         e_prod *= denom
         m_next = m_next2
 
@@ -389,14 +452,14 @@ def main():
             length, slope, x1, y1 = seg
             res, d = segment_residual(coeffs, 5, prime, seg)
             facs0 = factor_full(res)
-            if not any(m >= 25 for _, m in facs0):
+            if not any(m >= int(os.environ.get('MMIN', '25')) for _, m in facs0):
                 continue
             F, facs, r, C = analyze_cluster(
                 coeffs, emb, seg, None, None, s0, A + OFFSET - 70)
             print(f' seg len={length} slope={slope} d={d} '
                   f'Rprime facs={[(pdeg(f), m) for f, m in facs]}')
             for phi, m in facs:
-                if m < 25:
+                if m < int(os.environ.get('MMIN', '25')):
                     continue
                 delta = pdeg(phi)
                 print(f' cluster delta={delta} m={m} size={d*delta*m}')

@@ -1,0 +1,33 @@
+== 112233-756 deg=756 A=60 Aeff=230
+ pi=(2, -1) s0=2
+ seg len=150 slope=4/3 d=3 Rprime facs=[(1, 50)]
+ cluster delta=1 m=50 size=150
+  G hull=[(0, Fraction(5, 1)), (50, Fraction(0, 1))]
+  G seg j=0..50 slope=-1/10 lambda1=1/10 e1=10 residual facs=[(1, 5, [(1, 0), (1, 0)])]
+   stage 1: degPhi=3 lambda=1/10 e_i=10 f_i=1 m_next=5 e_prod=10
+    Phi_next deg=30
+    v_i(B_j) j=0..19: ['5', '9/2', '7/2', '3', '18/5', '0', '0', '1/2', '0', '3', '0', '0', '1/2', '0', '3', '0', '0', '50', '285', '525']
+    hull=[(0, Fraction(5, 1)), (5, Fraction(0, 1)), (16, Fraction(0, 1)), (17, Fraction(50, 1)), (18, Fraction(285, 1)), (19, Fraction(525, 1))] segs=[(0, 5, Fraction(-1, 1)), (5, 16, Fraction(0, 1)), (16, 17, Fraction(50, 1)), (17, 18, Fraction(235, 1)), (18, 19, Fraction(240, 1))]
+  => cluster branch verdict: orbit=5 (no segment of length 5; Phi_next is factor key polynomial, e_prod=10)
+ seg len=25 slope=2 d=1 Rprime facs=[(1, 25)]
+ cluster delta=1 m=25 size=25
+  G hull=[(0, Fraction(5, 1)), (25, Fraction(0, 1))]
+  G seg j=0..25 slope=-1/5 lambda1=1/5 e1=5 residual facs=[(1, 5, [(3, 0), (1, 0)])]
+   stage 1: degPhi=1 lambda=1/5 e_i=5 f_i=1 m_next=5 e_prod=5
+    Phi_next deg=5
+    v_i(B_j) j=0..125: ['31/5', '5', '4', '3', '2', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '2', '2', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '2', '2', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '2', '12/5', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '1', '1', '0', '0', '0', '9', '19', '29', '39', '50', '59', '69', '79', '89', '501/5', '109', '119', '129', '139', '150', '159', '169', '179', '189', '200', '209', '219', '229']
+    hull=[(0, Fraction(31, 5)), (5, Fraction(0, 1)), (102, Fraction(0, 1)), (103, Fraction(9, 1)), (125, Fraction(229, 1))] segs=[(0, 5, Fraction(-31, 25)), (5, 102, Fraction(0, 1)), (102, 103, Fraction(9, 1)), (103, 125, Fraction(10, 1))]
+Traceback (most recent call last):
+  File "/root/montes-big-20261222/hstrat-wild-big-montes-20261222/montes_type.py", line 484, in <module>
+    main()
+    ~~~~^^
+  File "/root/montes-big-20261222/hstrat-wild-big-montes-20261222/montes_type.py", line 478, in main
+    verdict = refine(F_ring, state, m2,
+                     lam1.denominator, '   ')
+  File "/root/montes-big-20261222/hstrat-wild-big-montes-20261222/montes_type.py", line 343, in refine
+    res, denom = residual_of_segment(pts, j1, j2, sl)
+                 ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/root/montes-big-20261222/hstrat-wild-big-montes-20261222/montes_big.py", line 246, in residual_of_segment
+    assert (j2 - j1) % d == 0
+           ^^^^^^^^^^^^^^^^^^
+AssertionError
