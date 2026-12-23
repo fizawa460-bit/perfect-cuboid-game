@@ -18,7 +18,15 @@ static Q qdiv(Q a,Q b){ return mk(a.n*b.d, a.d*b.n); }
 static int qsgn(Q a){ return (a.n>0)-(a.n<0); }
 static int qcmp(Q a,Q b){ return qsgn(qsub(a,b)); }
 #define MAXV 8
+#ifndef MAXC
 #define MAXC 600
+#endif
+#ifndef DEP_UND
+#define DEP_UND 150   /* 正の未決定項で分ける深さの上限 */
+#endif
+#ifndef DEP_FRAC
+#define DEP_FRAC 400  /* 分数座標で分ける深さの上限 */
+#endif
 int NV;
 typedef struct { Q c[MAXV+1]; } F;   // affine form: sum c[i]x_i + c[NV]
 typedef struct { Q a[MAXV]; Q b; } Cn;  // a.x <= b
@@ -126,6 +134,23 @@ static void compute_box(Cn*node,int m){ for(int j=0;j<NV;j++){ F g; for(int i=0;
 // box min of g (sound lower bound of min over polytope); returns 0 if finite
 static int boxmin(F*g,Q*out){ Q v=g->c[NV]; for(int j=0;j<NV;j++){ int sg=qsgn(g->c[j]); if(!sg) continue; if(sg>0){ if(!BXLO_ok[j]) return 1; v=qadd(v,qmul(g->c[j],BXLO[j])); } else { if(!BXHI_ok[j]) return 1; v=qadd(v,qmul(g->c[j],BXHI[j])); } } *out=v; return 0; }
 static int boxmax(F*g,Q*out){ Q v=g->c[NV]; for(int j=0;j<NV;j++){ int sg=qsgn(g->c[j]); if(!sg) continue; if(sg>0){ if(!BXHI_ok[j]) return 1; v=qadd(v,qmul(g->c[j],BXHI[j])); } else { if(!BXLO_ok[j]) return 1; v=qadd(v,qmul(g->c[j],BXLO[j])); } } *out=v; return 0; }
+#ifdef POINTEX
+long long pointex=0;
+static Q evx(F*g){ Q v=g->c[NV]; for(int j=0;j<NV;j++) if(qsgn(g->c[j])) v=qadd(v,qmul(g->c[j],LX[j])); return v; }
+static I qfloor(Q a){ I q=a.n/a.d; if(a.n<0 && a.n%a.d) q--; return q; }
+static I qceil(Q a){ Q b={-a.n,a.d}; return -qfloor(b); }
+/* LX が1点の領域のとき: 全項を丸めなしで評価（2D の正の項は 0 とみなす＝下からの見積もり） */
+static int point_exact_ok(void){ I tot=0;
+  for(int t=0;t<NT;t++){ Term*T0=&TT[t]; int act=1;
+    for(int c=0;c<T0->nc;c++){ if(qcmp(evx(&T0->conds[c]),qi(1))<0){act=0;break;} }
+    if(!act) continue;
+    if(T0->typ==0){ tot+=T0->mu; continue; }
+    if(T0->typ==2){ if(T0->mu>0) continue; return 0; }
+    I lo=0,hi=0; for(int i=0;i<T0->L.nb;i++){ I v=qceil(evx(&T0->L.b[i])); if(i==0||v>lo) lo=v; }
+    for(int i=0;i<T0->U.nb;i++){ I v=qfloor(evx(&T0->U.b[i])); if(i==0||v<hi) hi=v; }
+    if(hi>=lo) tot+=(I)T0->mu*(hi-lo+1); }
+  return tot>=0; }
+#endif
 static void rec(Cn*node,int m,int*lst,int nl,Q base,int depth){
   nodes++; if(nodes%5000==0){ fprintf(stderr,"nodes %lld leaves %lld depth %d nl %d m %d\n",nodes,leaves,depth,nl,m); }
   if(m>MAXC-10){ fprintf(stderr,"too deep\n"); bad++; return; }
@@ -195,7 +220,7 @@ static void rec(Cn*node,int m,int*lst,int nl,Q base,int depth){
   // leaf check
   Q mn; int s=minf(node,m,&acc,&mn);
   if(s==0 && qsgn(mn)>=0){ leaves++; free(nlst); return; }
-  if(has_und && depth<150){
+  if(has_und && depth<DEP_UND){
     if(und_is_pair) branch2(node,m,ge(&undpos_g,qi(0)),le(&undpos_g,qi(0)),nlst,nn,nbase,depth);
     else branch2(node,m,ge(&undpos_g,qi(1)),le(&undpos_g,qi(0)),nlst,nn,nbase,depth);
     free(nlst); return; }
@@ -208,10 +233,18 @@ static void rec(Cn*node,int m,int*lst,int nl,Q base,int depth){
       branch2(node,m,ge(&g,qi(1)),le(&g,qi(0)),nlst,nn,nbase,depth); free(nlst); return; }
     if((s1!=0||qsgn(a)<=0)&&(s2!=0||qsgn(b)>=0)){ branch3(node,m,&WALL[w],nlst,nn,nbase,depth); free(nlst); return; }
   }
-  { Q mv; int st0=minf(node,m,&acc,&mv); if(st0==2){ Q zz[MAXV]; for(int j=0;j<NV;j++) zz[j]=qi(0); Q vv; lp_min(zz,node,m,&vv); st0=0; }
-    if(st0==0 && depth<400){ int fi=-1; for(int j=0;j<NV;j++) if(LX[j].d!=1){fi=j;break;}
+  { Q mv; int st0=minf(node,m,&acc,&mv); int unb0=(st0==2); (void)unb0; if(st0==2){ Q zz[MAXV]; for(int j=0;j<NV;j++) zz[j]=qi(0); Q vv; lp_min(zz,node,m,&vv); st0=0; }
+    if(st0==0 && depth<DEP_FRAC){ int fi=-1; for(int j=0;j<NV;j++) if(LX[j].d!=1){fi=j;break;}
       if(fi>=0){ I fl=LX[fi].n/LX[fi].d; if(LX[fi].n<0 && LX[fi].n%LX[fi].d) fl--; F g; for(int i=0;i<=NV;i++) g.c[i]=qi(i==fi);
-        branch2(node,m,le(&g,mk(fl,1)),ge(&g,mk(fl+1,1)),nlst,nn,nbase,depth); free(nlst); return; } } }
+        branch2(node,m,le(&g,mk(fl,1)),ge(&g,mk(fl+1,1)),nlst,nn,nbase,depth); free(nlst); return; }
+#ifdef POINTEX
+      /* 整数点 X（下に有界な場合だけ）: 丸めの見積もりで負になっただけかもしれない。X を切り出し、1点になったら丸めなしで数える */
+      if(!unb0){ int fj=-1; for(int j=0;j<NV;j++) if(!(BXLO_ok[j]&&BXHI_ok[j]&&qcmp(BXLO[j],BXHI[j])==0)){fj=j;break;}
+        if(fj>=0){ F h; for(int i=0;i<=NV;i++) h.c[i]=qi(i==fj); h.c[NV]=qsub(qi(0),LX[fj]);
+          branch3(node,m,&h,nlst,nn,nbase,depth); free(nlst); return; }
+        if(point_exact_ok()){ leaves++; pointex++; free(nlst); return; } }
+#endif
+    } }
   { Q mv; int st=minf(node,m,&acc,&mv); fprintf(stderr,"st %d mv %lld/%lld X",st,(long long)mv.n,(long long)mv.d); for(int j=0;j<NV;j++) fprintf(stderr," %lld/%lld",(long long)LX[j].n,(long long)LX[j].d); fprintf(stderr,"\nACC"); for(int j=0;j<=NV;j++) fprintf(stderr," %.6g",(double)acc.c[j].n/(double)acc.c[j].d); fprintf(stderr,"\n"); }
   bad++;
   fprintf(stderr,"BAD leaf depth %d m %d\n",depth,m);
@@ -238,5 +271,8 @@ int main(int argc,char**argv){
   fprintf(stderr,"terms %d after prefilter %d\n",NT,nl);
   rec(node,ND,lst,nl,qi(0),0);
   printf("nodes %lld leaves %lld bad %lld axis2d %lld\n",nodes,leaves,bad,axis2d);
+#ifdef POINTEX
+  fprintf(stderr,"pointex %lld\n",pointex);
+#endif
   return bad?1:0;
 }
