@@ -1,10 +1,10 @@
 import sys, time, pickle, os
 from exact2d import *
 from pre2 import prep
+from buildT import build_T
 fn=sys.argv[1]
 t0=time.time()
-out,reg=prep(fn,keep_S_eq=True)
-T=[(mu,2,rows) for mu,rows in terms_from_prep(out)]; cons=reg_to_cons(reg); n=4
+T,cons=build_T(fn); T=[(mu,2,r) for mu,r in T]; n=4
 ck=fn.replace('.pkl','.ckpt'); state=None
 if os.path.exists(ck): state=pickle.load(open(ck,'rb'))[0]
 nodes,leaves,fails,stack=solve_any(T,cons,n,log=sys.stderr if len(sys.argv)>2 else None,state=state,ckpt=ck)

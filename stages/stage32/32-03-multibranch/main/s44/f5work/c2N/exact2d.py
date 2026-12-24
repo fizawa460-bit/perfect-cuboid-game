@@ -459,6 +459,24 @@ def gterms_to_q(terms, NV=5, drop=(1,)):
         T.append((mu, nf, R))
     return T
 
+
+def cg_empty(cons, n):
+    """True if the polyhedron {q: g.q + g0 >= 0} has no integer point, shown by rounding each row (Chvatal-Gomory) and an exact LP."""
+    import math
+    R = []
+    for g in cons:
+        den = 1
+        for x in g: den = den * Fr(x).denominator // math.gcd(den, Fr(x).denominator)
+        a = [int(Fr(x) * den) for x in g[:n]]; b = Fr(g[n]) * den
+        gg = 0
+        for v in a: gg = math.gcd(gg, abs(v))
+        if gg == 0:
+            if b < 0: return True
+            continue
+        R.append(tuple(Fr(v // gg) for v in a) + (Fr(math.floor(b / gg)),))
+    A = [[-x for x in g[:n]] for g in R]; bb = [g[n] for g in R]
+    return lp_min([Fr(0)] * n, A, bb)[0] == 'inf'
+
 def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None):
     """T: list of (mu, nf, rows). DFS branch and bound; optional checkpoint file for resuming."""
     stack = [(cons, {})] if state is None else state
@@ -497,6 +515,7 @@ def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None):
             continue
         leaves += 1
         ok = handelman(F, c, n)
+        if not ok and cg_empty(c, n): ok = True
         if not ok: fails.append((c, F))
         if log and leaves % 100 == 0: print('leaf', leaves, 'nodes', nodes, 'fails', len(fails), 'stack', len(stack), flush=True, file=log)
         if ckpt and time.time() - t_last > 300:
