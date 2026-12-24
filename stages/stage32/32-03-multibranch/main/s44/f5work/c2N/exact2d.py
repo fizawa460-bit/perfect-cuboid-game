@@ -10,8 +10,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',
 from lp import lp_min
 
 # ---------- affine forms over q (n vars): tuple of n+1 Fractions (coeffs..., const) ----------
-def fadd(a, b, m=1): return tuple(x + m * y for x, y in zip(a, b))
-def fscal(a, m): return tuple(m * x for x in a)
+_FrT = Fr
+def _z(x):
+    # integral Fractions become plain ints (much faster arithmetic); value and hash are unchanged
+    return x.numerator if (type(x) is _FrT and x.denominator == 1) else x
+def fadd(a, b, m=1): return tuple(_z(x + m * y) for x, y in zip(a, b))
+def fscal(a, m): return tuple(_z(m * x) for x in a)
 def fconst(a): return all(x == 0 for x in a[:-1])
 def fint(a): return all(x.denominator == 1 for x in a)
 
@@ -25,7 +29,7 @@ def pform(a):  # affine form -> poly
 def padd(P, Q, m=1):
     R = dict(P)
     for k, v in Q.items():
-        R[k] = R.get(k, 0) + m * v
+        R[k] = _z(R.get(k, 0) + m * v)
         if R[k] == 0: del R[k]
     return R
 def pmul_aff(a, b):  # product of two affine forms -> poly
@@ -37,7 +41,7 @@ def pmul_aff(a, b):  # product of two affine forms -> poly
             ii = i if i < n else -1; jj = j if j < n else -1
             key = (min(ii, jj), max(ii, jj))
             P[key] = P.get(key, 0) + a[i] * b[j]
-    return {k: v for k, v in P.items() if v != 0}
+    return {k: _z(v) for k, v in P.items() if v != 0}
 
 def std_max(cols, rhs, obj):
     """exact simplex: maximize obj.y  s.t.  sum_k y_k cols[k] = rhs, y >= 0.
@@ -46,7 +50,7 @@ def std_max(cols, rhs, obj):
     T = []
     for i in range(m):
         sg = 1 if rhs[i] >= 0 else -1
-        T.append([sg * cols[k][i] for k in range(N)] + [Fr(0)] * m + [sg * rhs[i]])
+        T.append([Fr(sg * cols[k][i]) for k in range(N)] + [Fr(0)] * m + [Fr(sg * rhs[i])])
         T[i][N + i] = Fr(1)
     basis = [N + i for i in range(m)]
     def run(cost, allowed):   # minimize cost (len N+m)
@@ -99,6 +103,32 @@ def fast_std_max(cols, rhs, obj):
         pass
     return std_max(cols, rhs, obj)
 
+def fast_feasible_point(cons, n):
+    """float LP for a point deep inside {q: g.q + g0 >= 0}, rationalized and checked exactly; returns True if verified, None if unknown"""
+    try:
+        import numpy as _np
+        from fastlp import _simplex_std
+        m = len(cons)
+        G = _np.array([[float(g[i]) for i in range(n)] for g in cons]); g0 = _np.array([float(g[n]) for g in cons])
+        # variables y = (q+ [n], q- [n], t, s [m], u) : G(q+ - q-) - t - s = -g0 ; t + u = 1 ; all >= 0 ; max t
+        N = 2 * n + 1 + m + 1
+        A = _np.zeros((m + 1, N)); b = _np.zeros(m + 1)
+        A[:m, :n] = G; A[:m, n:2 * n] = -G; A[:m, 2 * n] = -1; A[:m, 2 * n + 1:2 * n + 1 + m] = -_np.eye(m); b[:m] = -g0
+        A[m, 2 * n] = 1; A[m, -1] = 1; b[m] = 1
+        c = _np.zeros(N); c[2 * n] = 1
+        st, basis = _simplex_std(A, b, c)
+        if st != 'opt': return None
+        B = A[:, basis]
+        xb = _np.linalg.solve(B, b)
+        y = _np.zeros(N); y[basis] = xb
+        q = y[:n] - y[n:2 * n]
+        for den in (1, 2, 6, 1000, 10 ** 6):
+            qq = [Fr(round(v * den)) / den for v in q]
+            if all(sum(Fr(g[i]) * qq[i] for i in range(n)) + Fr(g[n]) >= 0 for g in cons): return True
+    except Exception:
+        return None
+    return None
+
 class Node:
     def __init__(s, cons, n, known=None):
         s.cons = list(cons)   # list of affine forms f with f(q) >= 0
@@ -117,6 +147,7 @@ class Node:
         s.cache[key] = r
         return r
     def feasible(s):
+        if fast_feasible_point(s.cons, s.n): return True
         A = [[-x for x in g[:-1]] for g in s.cons]; b = [g[-1] for g in s.cons]
         return lp_min([Fr(0)] * s.n, A, b)[0] != 'inf'
     def sign(s, f):
@@ -258,7 +289,7 @@ def feas_std(cols, rhs):
     T = []
     for i in range(m):
         sg = 1 if rhs[i] >= 0 else -1
-        T.append([sg * cols[k][i] for k in range(N)] + [Fr(0)] * m + [sg * rhs[i]])
+        T.append([Fr(sg * cols[k][i]) for k in range(N)] + [Fr(0)] * m + [Fr(sg * rhs[i])])
         T[i][N + i] = Fr(1)
     basis = [N + i for i in range(m)]
     W = N + m
@@ -348,22 +379,30 @@ def solve(T, cons, n, log=None, maxnodes=100000, state=None):
     stack = [(cons, {})] if state is None else state
     nodes = 0; leaves = 0; fails = []
     while stack:
-        c, kn = stack.pop(); nodes += 1
+        ent = stack.pop(); nodes += 1
+        c, kn = ent[0], ent[1]
+        i0, F = (ent[2], ent[3]) if len(ent) > 2 else (0, {})
         node = Node(c, n, kn)
         if not node.feasible(): continue
+        i = i0
         try:
-            F = {}
-            for mu, rows in T:
-                P = count_poly(node, rows, n)
-                F = padd(F, P, mu)
+            # terms before i0 were counted in an ancestor node; those counts stay valid in this sub-node
+            for i in range(i0, len(T)):
+                mu, nf, rows = T[i]
+                F = padd(F, count_any(node, nf, rows, n, mu), mu)
         except NeedBranch as nb:
             f = nb.f
             k1 = dict(node.known); k1[f] = 'ge'
             k2 = dict(node.known); k2[f] = 'lt'
             if fint(f):
-                stack.append((c + [f], k1)); stack.append((c + [fadd(fscal(f, -1), tuple([Fr(0)] * n + [Fr(-1)]))], k2))
+                stack.append((c + [f], k1, i, F)); stack.append((c + [fadd(fscal(f, -1), tuple([Fr(0)] * n + [Fr(-1)]))], k2, i, F))
             else:
-                stack.append((c + [f], k1)); stack.append((c + [fscal(f, -1)], dict(node.known)))
+                stack.append((c + [f], k1, i, F)); stack.append((c + [fscal(f, -1)], dict(node.known), i, F))
+            continue
+        except NeedResidue as nr:
+            for r in range(nr.d):
+                k1 = dict(node.known); k1[('mod', nr.X, nr.d)] = r
+                stack.append((c, k1, i, F))
             continue
         leaves += 1
         ok = handelman(F, c, n)
@@ -504,7 +543,8 @@ def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None, fails
                 raise ValueError('no unimodular normalization for a negative term')
             rows = nr
         T2.append((mu, nf, rows))
-    T = T2
+    T = [(mu, nf, [(tuple(_z(x) for x in g), tuple(_z(x) for x in cc)) for g, cc in rows]) for mu, nf, rows in T2]
+    stack = [(tuple(e[0]) if False else [tuple(_z(x) for x in g) for g in e[0]],) + tuple(e[1:]) for e in stack]
     while stack:
         c, kn = stack.pop(); nodes += 1
         node = Node(c, n, kn)
@@ -534,6 +574,6 @@ def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None, fails
         if not ok: fails.append((c, F))
         if log and leaves % 100 == 0: print('leaf', leaves, 'nodes', nodes, 'fails', len(fails), 'stack', len(stack), flush=True, file=log)
         if ckpt and time.time() - t_last > 300:
-            pickle.dump(([(cc, {k: v for k, v in kk.items() if isinstance(k, tuple) and k and k[0] == 'mod'}) for cc, kk in stack], nodes, leaves, fails), open(ckpt + '.tmp', 'wb')); os.replace(ckpt + '.tmp', ckpt); t_last = time.time()
+            pickle.dump(([(e[0], {k: v for k, v in e[1].items() if isinstance(k, tuple) and k and k[0] == 'mod'}) + tuple(e[2:]) for e in stack], nodes, leaves, fails), open(ckpt + '.tmp', 'wb')); os.replace(ckpt + '.tmp', ckpt); t_last = time.time()
         if nodes > maxnodes: break
     return nodes, leaves, fails, stack

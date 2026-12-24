@@ -43,9 +43,30 @@ def _simplex_std(A, b, c, maxit=500):
     if st != 'opt': return ('fail', None)
     return ('opt', [j for j in basis])
 
+def _bareiss_solve(M, v):
+    """integer system: fraction-free elimination; returns list of Fractions or None if singular"""
+    n = len(M); A = [list(row) + [v[i]] for i, row in enumerate(M)]
+    prev = 1
+    for k in range(n):
+        p = next((r for r in range(k, n) if A[r][k] != 0), None)
+        if p is None: return None
+        if p != k: A[k], A[p] = A[p], A[k]
+        akk = A[k][k]
+        for i in range(k + 1, n):
+            aik = A[i][k]; Ai = A[i]; Ak = A[k]
+            A[i] = [(akk * Ai[j] - aik * Ak[j]) // prev if j > k else 0 for j in range(n + 1)]
+        prev = akk
+    x = [Fr(0)] * n
+    for i in range(n - 1, -1, -1):
+        s_ = Fr(A[i][n]) - sum(A[i][j] * x[j] for j in range(i + 1, n))
+        x[i] = s_ / A[i][i]
+    return x
+
 def exact_solve(M, v):
     """solve square Fraction system M x = v (lists); None if singular"""
-    n = len(M); A = [row[:] + [v[i]] for i, row in enumerate(M)]
+    if all(type(x) is int for row in M for x in row) and all(type(x) is int for x in v):
+        return _bareiss_solve(M, v)
+    n = len(M); A = [[Fr(x) for x in row] + [Fr(v[i])] for i, row in enumerate(M)]
     for col in range(n):
         p = next((r for r in range(col, n) if A[r][col] != 0), None)
         if p is None: return None
@@ -68,8 +89,18 @@ def verify_basis(cols, rhs, obj, basis):
     Bt = [[cols[j][i] for i in range(m)] for j in basis]
     pi = exact_solve(Bt, [obj[j] for j in basis])
     if pi is None: return None
-    for j in range(N):
-        if obj[j] - sum(pi[i] * cols[j][i] for i in range(m)) > 0: return None
+    import math
+    D = 1
+    for x in pi: D = D * x.denominator // math.gcd(D, x.denominator)
+    piD = [int(x * D) for x in pi]
+    if all(type(x) is int for x in obj) and all(type(x) is int for col in cols for x in col):
+        # integer reduced costs: D*(obj_j - pi.col_j) <= 0
+        for j in range(N):
+            cj = cols[j]
+            if obj[j] * D - sum(piD[i] * cj[i] for i in range(m)) > 0: return None
+    else:
+        for j in range(N):
+            if obj[j] - sum(pi[i] * cols[j][i] for i in range(m)) > 0: return None
     return sum(obj[j] * y for j, y in zip(basis, yB))
 
 def feas_basis(cols, rhs, basis):
