@@ -8,6 +8,7 @@ if [ ! -f $b.nosub ]; then
     r=$(timeout 30000 python3 run2dk2.py $f 2>>runK2.err)
     echo "$r" >> resK2.txt
     case "$r" in *"fail 0 left 0"*) exit 0;; esac
+    case "$r" in *" left 0 "*) [ -f $b.fail2subset ] && python3 recheck.py $b.fail2subset 4 2>>runK2.err | grep -q "left after rounding 0" && { echo "$n fail 0 left 0 (after rounding recheck of: $r)" >> resK2.txt; exit 0; };; esac
     touch $b.nosub
   fi
 fi

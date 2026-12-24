@@ -460,6 +460,20 @@ def gterms_to_q(terms, NV=5, drop=(1,)):
     return T
 
 
+def cg_round(cons, n):
+    """each row g.q + g0 >= 0 scaled to integer primitive coefficients and the constant floored (valid for integer q)"""
+    import math
+    R = []
+    for g in cons:
+        den = 1
+        for x in g: den = den * Fr(x).denominator // math.gcd(den, Fr(x).denominator)
+        a = [int(Fr(x) * den) for x in g[:n]]; b = Fr(g[n]) * den
+        gg = 0
+        for v in a: gg = math.gcd(gg, abs(v))
+        if gg == 0: continue
+        R.append(tuple(Fr(v // gg) for v in a) + (Fr(math.floor(b / gg)),))
+    return R
+
 def cg_empty(cons, n):
     """True if the polyhedron {q: g.q + g0 >= 0} has no integer point, shown by rounding each row (Chvatal-Gomory) and an exact LP."""
     import math
@@ -516,6 +530,7 @@ def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None):
         leaves += 1
         ok = handelman(F, c, n)
         if not ok and cg_empty(c, n): ok = True
+        if not ok: ok = handelman(F, cg_round(c, n), n)
         if not ok: fails.append((c, F))
         if log and leaves % 100 == 0: print('leaf', leaves, 'nodes', nodes, 'fails', len(fails), 'stack', len(stack), flush=True, file=log)
         if ckpt and time.time() - t_last > 300:
