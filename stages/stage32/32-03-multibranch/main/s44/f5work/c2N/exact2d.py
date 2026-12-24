@@ -491,10 +491,10 @@ def cg_empty(cons, n):
     A = [[-x for x in g[:n]] for g in R]; bb = [g[n] for g in R]
     return lp_min([Fr(0)] * n, A, bb)[0] == 'inf'
 
-def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None):
+def solve_any(T, cons, n, log=None, maxnodes=10**7, state=None, ckpt=None, fails0=None, counts0=(0, 0)):
     """T: list of (mu, nf, rows). DFS branch and bound; optional checkpoint file for resuming."""
-    stack = [(cons, {})] if state is None else state
-    nodes = 0; leaves = 0; fails = []; t_last = time.time()
+    stack = [(cons, {})] if state is None else list(state)
+    nodes, leaves = counts0; fails = list(fails0 or []); t_last = time.time()
     T2 = []
     for mu, nf, rows in T:
         if nf == 2:
