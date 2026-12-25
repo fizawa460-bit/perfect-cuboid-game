@@ -235,6 +235,8 @@ static void rec(Cn*node,int m,int*lst,int nl,Q base,int depth){
         branch2(node,m,le(&g,mk(fl,1)),ge(&g,mk(fl+1,1)),nlst,nn,nbase,depth); free(nlst); return; } } }
   { Q mv; int st=minf(node,m,&acc,&mv); fprintf(stderr,"st %d mv %lld/%lld X",st,(long long)mv.n,(long long)mv.d); for(int j=0;j<NV;j++) fprintf(stderr," %lld/%lld",(long long)LX[j].n,(long long)LX[j].d); fprintf(stderr,"\nACC"); for(int j=0;j<=NV;j++) fprintf(stderr," %.6g",(double)acc.c[j].n/(double)acc.c[j].d); fprintf(stderr,"\n"); }
   bad++;
+  { const I B=((I)1)<<62; int ovf=0; for(int i=0;i<m;i++){ for(int j=0;j<NV;j++){ Q q=node[i].a[j]; if(q.n>B||q.n<-B||q.d>B) ovf=1; } if(node[i].b.n>B||node[i].b.n<-B||node[i].b.d>B) ovf=1; }
+    if(ovf){ fprintf(stderr,"BAD leaf OVERFLOW (row entries exceed 64 bits)\n"); printf("leaf print overflow\n"); fflush(stdout); exit(4);} }
   fprintf(stderr,"BAD leaf depth %d m %d\n",depth,m);
   for(int i=0;i<m;i++){ for(int j=0;j<NV;j++) fprintf(stderr,"%lld/%lld ",(long long)node[i].a[j].n,(long long)node[i].a[j].d); fprintf(stderr,"<= %lld/%lld\n",(long long)node[i].b.n,(long long)node[i].b.d); }
   free(nlst); bail();

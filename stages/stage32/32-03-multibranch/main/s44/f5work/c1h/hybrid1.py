@@ -19,7 +19,8 @@ T = gterms_to_q(terms, drop=()); cons = reg_to_cons(reg, drop=())
 tot = 0; nf = 0; left = 0; fails = []
 for rows in leaves:
     c = cons + rows
-    if not Node(c, 5).feasible(): continue
+    if not Node(c, 5).feasible():
+        fails.append(('infeasible leaf: the printed rows do not match a real leaf', rows)); continue
     nodes, lv, fl, st = solve_any(T, c, 5)
     tot += lv; fails += fl; left += len(st)
 if fails: pickle.dump(fails, open(errf + '.hfail', 'wb'))

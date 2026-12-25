@@ -55,7 +55,7 @@ def cell(name):
     except subprocess.TimeoutExpired:
         os.remove(ctxt); return exact(name, 'linear timeout')
     os.remove(ctxt)
-    if ' bad 0 ' in res + ' ':
+    if r.returncode == 0 and ' bad 0 ' in res + ' ':
         os.remove(cerr); return log(f'{name} PASS linear {res}')
     errtxt = open(cerr).read()
     nbad = errtxt.count('BAD leaf')
