@@ -42,8 +42,12 @@ def prep(fn, keep_S_eq=False):
         if k is None: continue
         M[k]=M.get(k,0)+t['mu']
     out=[]
+    Eeqs=[set(k[0]) for k,mu in M.items() if mu<0 and k[0]]
     for k,mu in M.items():
-        if mu>0 and k[0] and not keep_S_eq: continue
+        if mu>0 and k[0]:
+            if not keep_S_eq: continue
+            # a start living on a hyperplane is only needed where an end on the same hyperplane lives
+            if not any(set(k[0])<=e for e in Eeqs): continue
         if mu!=0 and feasible(k,reg): out.append((k,mu))
     return out,reg
 if __name__=='__main__':
