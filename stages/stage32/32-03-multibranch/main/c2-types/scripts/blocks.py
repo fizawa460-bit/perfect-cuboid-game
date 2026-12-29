@@ -24,10 +24,11 @@ def blocks(gens,n):
         sz=len(cl[f(0)])
         if sz<n: res.add(sz)
     return sorted(res)
-for fn in sys.argv[1:]:
-    out=[]
-    for line in open(fn):
-        if not line.startswith('T'): continue
-        g=[[int(c) for c in w] for w in line.split()[1:]]
-        n=len(g[0]); out.append(tuple(blocks(g,n)))
-    print(fn,out)
+if __name__=="__main__":
+  for fn in sys.argv[1:]:
+     out=[]
+     for line in open(fn):
+         if not line.startswith('T'): continue
+         g=[[int(c) for c in w] for w in line.split()[1:]]
+         n=len(g[0]); out.append(tuple(blocks(g,n)))
+     print(fn,out)
