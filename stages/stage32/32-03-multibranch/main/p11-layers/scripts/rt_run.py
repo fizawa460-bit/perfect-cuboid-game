@@ -1,5 +1,5 @@
-"""Collect all legs of p=11 type (0,1,4,5) by monodromy loops in root coordinates. Resumable (rt_all.pkl).
-Usage: python rt_run.py <hours> <workers>"""
+"""Collect all legs of a p=11 type (rt.KS) by monodromy loops in root coordinates. Resumable (rt_all.pkl).
+Usage: python rt_run.py <hours> <workers> <layer size>"""
 import pickle, sys, time, os, random
 import multiprocessing as mp_
 import rt, rt_prof_loop as L, gen_loop as G
@@ -11,7 +11,7 @@ def job(a):
     if use_g: segs=G.make_word(rr,segments=True)
     else: lp=L.make_loop(rr,amp,nh)
     for attempt in range(2):
-        kw=dict(maxit=3000) if attempt==0 else dict(maxit=8000,hmin=1e-13,ctol=1e-3,hmax=0.05)
+        kw=dict(maxit=1500) if attempt==0 else dict(maxit=2500,hmin=1e-13,ctol=1e-3,hmax=0.05)
         if use_g:
             r=v
             for zf in segs:
@@ -20,9 +20,9 @@ def job(a):
         else:
             r,it=rt.track(v,lp,**kw)
         if r is not None: break
-    if r is None: return None
+    if r is None: return ('F',s,seed)
     r,ok,_=rt.newton(r,ZB,it=10,tol=1e-60)
-    if not ok or min(rt.scales(r))<1e-250: return None
+    if not ok or min(rt.scales(r))<1e-250: return ('F',s,seed)
     return rt.ser(r)
 def sig(v):
     M=rt.M; r=v[:M]; sd=v[M:2*M]; C=1
@@ -33,26 +33,40 @@ def sig(v):
     w,ok,_=rt.newton(w,ZB,it=10,tol=1e-60)
     return w if ok else None
 if __name__=='__main__':
-    hours=float(sys.argv[1]); nw=int(sys.argv[2]); t0=time.time(); fn='rt_all.pkl'
+    hours=float(sys.argv[1]); nw=int(sys.argv[2]); TARGET=int(sys.argv[3]) if len(sys.argv)>3 else 1100; t0=time.time(); fn='rt_all.pkl'
     sols=pickle.load(open(fn if os.path.exists(fn) else 'rt_sols.pkl','rb'))
     print('start',len(sols),flush=True)
     rng=random.Random(int(time.time())); tot=0; fails=0; stall=0
+    faillist=pickle.load(open('fails.pkl','rb')) if os.path.exists('fails.pkl') else []
+    def task():
+        keys=list(sols)
+        return (sols[rng.choice(keys)],rng.randrange(10**9),rng.choice([0.3,0.7,1.2,2.0,3.0]),rng.choice([1,2,3]))
+    # continuous queue: always nw*2 loops in flight, so one slow loop never blocks the rest
     with mp_.Pool(nw) as pool:
-        while time.time()-t0<hours*3600:
-            keys=list(sols); recent=keys[-150:]
-            batch=[(sols[rng.choice(recent if rng.random()<0.0 else keys)],rng.randrange(10**9),rng.choice([0.3,0.7,1.2,2.0,3.0]),rng.choice([1,2,3])) for _ in range(nw*4)]
-            for r in pool.imap_unordered(job,batch):
-                tot+=1
-                if r is None: fails+=1; continue
-                k=rt.key(rt.deser(r))
-                if k in sols: stall+=1
+        pend=[pool.apply_async(job,(task(),)) for _ in range(nw*2)]
+        lastsave=time.time(); lastn=len(sols)
+        while time.time()-t0<hours*3600 and len(sols)<TARGET:
+            done=[p for p in pend if p.ready()]
+            if not done: time.sleep(0.2); continue
+            for p in done:
+                pend.remove(p); tot+=1
+                r=p.get()
+                if isinstance(r,tuple):
+                    fails+=1; faillist.append(r[1:])
+                    pickle.dump(faillist,open('fails.pkl','wb'))
                 else:
-                    sols[k]=r; stall=0
-                    w=sig(rt.deser(r))
-                    if w is not None:
-                        kk=rt.key(w)
-                        if kk not in sols: sols[kk]=rt.ser(w)
-            pickle.dump(sols,open(fn+'.tmp','wb')); os.replace(fn+'.tmp',fn)
-            print(f'{int(time.time()-t0)}s legs {len(sols)} loops {tot} fails {fails} stall {stall}',flush=True)
-            if len(sols)>=1100: break
+                    k=rt.key(rt.deser(r))
+                    if k in sols: stall+=1
+                    else:
+                        sols[k]=r; stall=0
+                        w=sig(rt.deser(r))
+                        if w is not None:
+                            kk=rt.key(w)
+                            if kk not in sols: sols[kk]=rt.ser(w)
+                pend.append(pool.apply_async(job,(task(),)))
+            if time.time()-lastsave>120 or len(sols)>=TARGET:
+                pickle.dump(sols,open(fn+'.tmp','wb')); os.replace(fn+'.tmp',fn); lastsave=time.time()
+                print(f'{int(time.time()-t0)}s legs {len(sols)} loops {tot} fails {fails} stall {stall}',flush=True)
+        pool.terminate()
+    pickle.dump(sols,open(fn+'.tmp','wb')); os.replace(fn+'.tmp',fn)
     print('final',len(sols),flush=True)

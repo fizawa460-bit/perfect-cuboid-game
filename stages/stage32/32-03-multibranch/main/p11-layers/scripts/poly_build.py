@@ -9,6 +9,11 @@ c=[]
 for s in legs.values():
     v=[acb(arb(a),arb(b)) for a,b in s]
     c.append(-sum(v[5:10]))          # b4 = -(sum of roots of D)
+import os
+if os.path.exists('complete1.pkl'):
+    # one leg was not tracked; its b4 is fixed by S_all = m/D1 (complete1.py): r = S_all - sum(known)
+    (D1,mr,mi),=pickle.load(open('complete1.pkl','rb'))
+    r=acb(mr,mi)/D1-sum(c); c.append(r); print('added inferred root',r.str(20),flush=True)
 P=acb_poly.from_roots(c)
 n=P.degree(); print('degree',n,flush=True)
 def near_int(x,margin):
