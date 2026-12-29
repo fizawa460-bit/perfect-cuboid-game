@@ -7,7 +7,7 @@ from symfix import layers, full_pair_npc, conj_class, ID
 from kprime import kprime_npc
 from tgen import types
 def norm(d): return tuple(sorted(d,reverse=True))
-def bound(p,data):
+def bound(p,data,need=None):
     data=[norm(d) for d in data if norm(d)!=(1,)*p]
     r=len(data); best=0
     if r==3:
@@ -42,12 +42,19 @@ def bound(p,data):
                 best=max(best,tot)
         return best
     if r==6:
-        return tripod_bound(p,data)[0]
+        return tripod_bound(p,data,need)[0]
     return 0
 if __name__=="__main__":
     p=int(sys.argv[1]); t0=time.time()
+    shard=int(sys.argv[2]) if len(sys.argv)>2 else 0; nsh=int(sys.argv[3]) if len(sys.argv)>3 else 1
+    skip=set()
+    if len(sys.argv)>4:
+        import ast
+        for line in open(sys.argv[4]):
+            if line.startswith('('): skip.add((ast.literal_eval(line.split(' |H|')[0]),int(line.split('|H| ')[1].split()[0]),int(line.split('exact ')[1].split()[0])))
     res={'ok':0,'no':0}
-    for T in types(p):
+    for ti,T in enumerate(types(p)):
+        if ti%nsh!=shard: continue
         AT,subs,fix,exact=layers(p,T)
         if fix[frozenset([ID])][0]==0: continue
         done=set()
@@ -57,10 +64,14 @@ if __name__=="__main__":
             if cc in done: continue
             done.add(cc)
             bigger=fix[S][0]-exact[S]
+            if (T,len(S),exact[S]) in skip: continue
             K=[full_pair_npc(p,list(d)) for d,h in fix[S][1]]
             K2=[kprime_npc(p,list(d)) for d,h in fix[S][1]]
             if any(x is not None and x>bigger for x in K+K2): continue
-            b=max([bound(p,list(d)) for d,h in fix[S][1]]+[0])
+            b=0
+            for d,h in fix[S][1]:
+                b=max(b,bound(p,list(d),bigger))
+                if b>bigger: break
             ok=b>bigger
             res['ok' if ok else 'no']+=1
             print(T,'|H|',len(S),'exact',exact[S],'bigger',bigger,'swz-bound',b,'OK' if ok else 'NO',flush=True)

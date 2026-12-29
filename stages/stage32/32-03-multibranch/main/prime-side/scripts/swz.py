@@ -27,7 +27,7 @@ def node_classes(x,y):
 def H3(a,b,c):
     t=Trans(tuple(sorted(x,reverse=True) for x in (a,b,c)) if False else (a,b,c))
     return t
-def tripod_bound(p,classes):
+def tripod_bound(p,classes,need=None):
     """classes: list of 6 partitions. max over pairings of sum_{tau transitive} prod M_j"""
     best=0; bestpair=None
     idx=list(range(6))
@@ -46,6 +46,7 @@ def tripod_bound(p,classes):
                     if ind(l1)+ind(l2)+ind(l3)!=2*p-2: continue
                     if Trans((l1,l2,l3))==0: continue
                     tot+=M(*prs[0],l1)*M(*prs[1],l2)*M(*prs[2],l3)
+                    if need is not None and tot>need: return tot,P
         if tot>best: best=tot; bestpair=P
     return best,bestpair
 if __name__=="__main__":
