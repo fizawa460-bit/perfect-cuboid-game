@@ -1,0 +1,28 @@
+# twist.py: 純組みひもの一周ねじれ A_jk（15本）の偶奇。型は (k0,k_inf?,...) ではなく twist.py の並び（最後の桁が∞）。
+# n=5: 112211 -> 奇数のねじれ なし
+# n=6: 113322 131322 122223 212223 033022 -> なし
+# n=7: 301233 312033 302133 112233 121233 -> なし
+# n=8 012344 orbit 24 odd twists []
+# n=8 102344 orbit 24 odd twists []
+# n=8 111344 orbit 96 odd twists []
+# n=8 022244 orbit 48 odd twists []
+# n=8 202244 orbit 48 odd twists []
+# n=8 013334 orbit 224 odd twists []
+# n=8 112244 orbit 240 odd twists []
+# n=9 004444 orbit 12 odd twists []
+# n=9 040444 orbit 12 odd twists []
+# n=9 013444 orbit 432 odd twists []
+# n=9 103444 orbit 432 odd twists []
+# n=9 022444 orbit 1440 odd twists []
+#
+# mono.py: 純組みひもの軌道への作用が原始的か、ジョルダンの定理で交代群 A_N を含むか
+7 301233 N 168 primitive True jordan p 23 => contains A_N
+7 112233 N 3080 primitive True jordan p 17 => contains A_N
+7 302133 N 168 primitive True jordan p 7 => contains A_N
+8 012344 N 24 primitive False jordan p None
+8 111344 N 96 primitive False jordan p None
+8 022244 N 48 primitive False jordan p None
+8 013334 N 224 primitive True jordan p 13 => contains A_N
+8 112244 N 240 primitive False jordan p None
+9 004444 N 12 primitive False jordan p None
+9 013444 N 432 primitive True jordan p 37 => contains A_N
