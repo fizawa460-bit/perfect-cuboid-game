@@ -1,0 +1,8 @@
+# #1985 05acf213 の np3all_adj_v.py を再実行した結果（ログ本体は写さない）
+$ python3 -I np3all_adj_v.py row34 3 | diff - out_row34_3_v.log
+(差なし)
+1行目: {'open-MM': 341, 'leaf': 975, 'count': 68844, 'open': 90}
+最終行: MM total 0 deg(zeta)=1: 0 deg(zeta)>=2: 0
+$ python3 -I np3all_adj_v.py row34 2 | head -1
+{'open-MM': 17, 'leaf': 33, 'count': 600}
+$ diff <(np3all_adj.py row34 3 の残り) <(np3all_adj_v.py row34 3 の残り): 消えた行 12、増えた行 0
