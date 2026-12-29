@@ -11,4 +11,4 @@ stage32-03 真ん中の素数次数の組み立て（X151: (A)＋①′(b)＋R�
 | `scripts/` | 連結フルヴィッツ数（`hur.py`）、八面体群と商の数え方（`octa.py`・`symfix.py`）、層ごとの判定（`layercheck.py`）、確かめ（`consist.py`・`gjcheck.py`）、ログ | — |
 
 系K₁（`CUSP-CRITERION.md` §2f）: 型に八面体の対称性が無い型は、全 p で ①′(b)（SWZ が条件、式は要らない）。
-残り: `BAD-COUNT-3PT.md` の式の証明の穴（これを認めると p ≤ 19 の全層が閉じる、`CUSP-CRITERION.md` §3c）、全 p の不等式、部品の監査（`CUSP-CRITERION.md` §4）。
+残り: `BAD-COUNT-3PT.md` の式の証明の穴（これを認めると p ≤ 29 の全層が閉じる、`CUSP-CRITERION.md` §3c）、全 p の不等式、部品の監査（`CUSP-CRITERION.md` §4）。
