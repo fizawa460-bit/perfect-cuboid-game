@@ -1,5 +1,5 @@
 """Build the exact Z[i] polynomial G = L * prod_legs (T - b4(leg)) from refined legs.
-Usage: python poly_build.py <digits>   -> G_b4.json (coeff lists, ascending; real and imaginary parts as integers), L."""
+Usage: python poly_build.py <digits> [layer size: missing roots are recovered by complete_m.py]   -> G_b4.json (coeff lists, ascending; real and imaginary parts as integers), L."""
 import pickle, json, sys, math
 import flint
 from flint import acb, arb, acb_poly, fmpz, ctx
@@ -14,6 +14,12 @@ if os.path.exists('complete1.pkl'):
     # one leg was not tracked; its b4 is fixed by S_all = m/D1 (complete1.py): r = S_all - sum(known)
     (D1,mr,mi),=pickle.load(open('complete1.pkl','rb'))
     r=acb(mr,mi)/D1-sum(c); c.append(r); print('added inferred root',r.str(20),flush=True)
+TARGET=int(sys.argv[2]) if len(sys.argv)>2 else len(c)
+if len(c)<TARGET:
+    import complete_m
+    rts=complete_m.recover([x.mid() for x in c],TARGET-len(c))
+    if rts is None: print('could not recover the missing roots'); sys.exit(1)
+    c+=list(rts); print('added',len(rts),'roots recovered by LLL (complete_m.py)',flush=True)
 P=acb_poly.from_roots(c)
 n=P.degree(); print('degree',n,flush=True)
 def near_int(x,margin):

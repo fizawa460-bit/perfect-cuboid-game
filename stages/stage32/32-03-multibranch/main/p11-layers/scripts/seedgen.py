@@ -49,7 +49,8 @@ def job(a):
     cur=[fslide.I if s==1 else -fslide.I for s in sg]
     gi={2:[i for i in range(10) if sg[i]==1],3:[i for i in range(10) if sg[i]==-1]}
     for g in gi.values(): rng.shuffle(g)
-    for src,dst in plan(T):
+    mv=plan(T); rng.shuffle(mv)
+    for src,dst in mv:
         idx=gi[src].pop()
         pts=[cur[idx]]+[A(rng.choice(SV.WP)) for _ in range(rng.randrange(0,3))]+[A(ZETA[dst])]
         for q in pts[1:]:
