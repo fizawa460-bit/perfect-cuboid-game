@@ -3,7 +3,14 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import time
 from symfix import layers, full_pair_npc, conj_class, ID
 from kprime import kprime_npc
-from tgen import types
+from tgen import types as _types
+from symfix import preserves
+from octa import group
+SYMONLY=os.environ.get('SYMONLY')=='1'
+def types(p):
+    Ts=list(_types(p))
+    if SYMONLY: Ts=[T for T in Ts if any(preserves(g,T) for g in group if g!=ID)]
+    return Ts
 from wewall import bound
 p=int(sys.argv[1]); shard=int(sys.argv[2]) if len(sys.argv)>2 else 0; nsh=int(sys.argv[3]) if len(sys.argv)>3 else 1
 t0=time.time(); res={'ok':0,'no':0}

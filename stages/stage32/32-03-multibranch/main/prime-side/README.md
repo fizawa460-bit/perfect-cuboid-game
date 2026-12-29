@@ -10,4 +10,5 @@ stage32-03 真ん中の素数次数の組み立て（X151: (A)＋①′(b)＋R�
 | `BAD-COUNT-3PT.md` | 3点・次数 p・種数0の型で p で悪い被覆の本数の式 B = ∏ (ℓ−1)!/|Aut λ|（Wewers の持ち上げの数え方から。最初の版の誤りを p=11 の直接計算で直した）。既知の例・直接計算 6 型・p≤13 の全3点型・退化の検算 160 例で矛盾なし | 予想（数値で強く支持）・未監査 |
 | `scripts/` | 連結フルヴィッツ数（`hur.py`）、八面体群と商の数え方（`octa.py`・`symfix.py`）、層ごとの判定（`layercheck.py`）、確かめ（`consist.py`・`gjcheck.py`）、ログ | — |
 
-残り: `BAD-COUNT-3PT.md` の式の証明（これを認めると p ≤ 19 の全層が閉じる、`CUSP-CRITERION.md` §3c）、全 p の不等式、部品の監査（`CUSP-CRITERION.md` §4）。
+系K₁（`CUSP-CRITERION.md` §2f）: 型に八面体の対称性が無い型は、全 p で ①′(b)（SWZ が条件、式は要らない）。
+残り: `BAD-COUNT-3PT.md` の式の証明の穴（これを認めると p ≤ 19 の全層が閉じる、`CUSP-CRITERION.md` §3c）、全 p の不等式、部品の監査（`CUSP-CRITERION.md` §4）。
