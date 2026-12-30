@@ -1,0 +1,14 @@
+# trcert (traces only), maxl 4. columns: config, #cyclic words, #words with non-integral trace (hyperbolic at some prime), pairs tried, result
+## complex leftovers (cx_items.txt), cx = True
+split (c5,1/2,1/4)   155 61 60 None   (11-adic hyperbolics)
+split (c5,1/2,1/2)   155 61 60 None
+split (c5,1/2,c5)    155 61 60 None
+diag (1/2,3/4,3/4)   155 0 0 None     (all traces integral)
+split (0,c5,3/4) / (c5,0,3/4) / diag (0,c5b,c5) / diag (0,c5b,3/4) / diag (0,c5b,1/2) / diag (c5b,1/4,3/4) / diag (c5b,1/2,1/2) / diag (c5b,c5b,1/4) / diag (1/4,c5,c5) / diag (1/4,1/2,c5) / diag (1/4,1/2,3/4): all traces integral (scan, denominators {})
+split (c5b,1/2,c5) / (1/2,c5,0) / (1/2,c5b,c5) / (c5,1/2,3/4) / (1/2,c5,c5) / (1/2,c5,3/4) / (c5,1/2,0) / (1/2,c5,1/2): denominators {11}
+split (1/4,3/4,1/4)  no non-real solution with this signature; the real one: 155 61 74 {6, "bx", "axby", 2, {1,1}, {2,2,4,2}}  -> total 6
+split (3/4,1/4,c5b)  no non-real solution with this signature; the real one is in res.txt (total 6)
+## Galois leftovers (gal_items.txt), cx = False
+L (c5b,1/2,1/2)      155 61 40 None   (5-adic: tr(g h^-1) - 1 always a 5-unit for the short pairs)
+split (c5b,1/2,0)    155 55 40 None
+other 11 of the first 13: 155 0 0 None (all traces integral)
