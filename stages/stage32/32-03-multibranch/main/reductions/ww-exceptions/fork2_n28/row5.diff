@@ -1,0 +1,36 @@
+63a64,71
+>     global CHI
+>     if row=='row5':
+>         worst=None
+>         for ch in (0,1,2):
+>             CHI=ch
+>             r_=analyze(c,'row6',detail)
+>             if r_ is not None and (worst is None or r_[0]<worst[0]): worst=r_
+>         return worst
+218a227
+>     allmob=all(A[P][0]=='mob' for P in sides)
+283c292
+<             dinfo.append(dict(kp=msum-(1 if msum%2==0 else 0),deep=deep,usable=usable,killsets=[list(ch) for ch in choices],cost=costs))
+---
+>             dinfo.append(dict(kp=msum-(1 if msum%2==0 else 0),deep=deep,usable=usable,killsets=[list(ch) for ch in choices],cost=costs,rid=Rid))
+314a324,330
+>         cleanvals=[v for v in VALS if v not in tv]
+>         def allowed(rid):
+>             if CHI is None: return True
+>             if rid[0]=='clean': return lab(cleanvals[rid[1]])==CHI
+>             if rid[0]=='R': return lab(tv[rid[1]])==CHI
+>             x,y=rooms[rid]['vals']
+>             return lab(x)==CHI or lab(y)==CHI
+316c332,333
+<             for rid,cst in d['cost'].items(): allrooms[rid]=cst
+---
+>             for rid,cst in d['cost'].items():
+>                 if allowed(rid): allrooms[rid]=cst
+329a347,351
+>                 # row 5 refinement (all sides (1,1), legs symmetric): an Omega point in a central room of
+>                 # even degree p+msum lowers that leg's double-point capacity there by 1; the leg that carries
+>                 # it gives the better bound.
+>                 if CHI is not None and allmob:
+>                     if any(d.get('rid') in Oms and d['kp']%2==1 and killed(d,Oms) for d in dinfo): lc-=1
+343a366
+> CHI=None
