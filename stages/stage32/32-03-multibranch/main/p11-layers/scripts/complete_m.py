@@ -25,8 +25,8 @@ def ri(x):  # nearest integer of an arb, as fmpz
     return (x.mid() + arb(0.5)).floor().mid().unique_fmpz()
 
 
-def recover(roots, m, K=None, R=45.0, verbose=True):
-    K = K or (m + 6)
+def recover(roots, m, K=None, R=45.0, verbose=True, gm=25):
+    K = K or (m + 8)
     Q = acb_poly.from_roots(roots)
     n = Q.degree()
     q = [Q[n - k].mid() for k in range(m + K + 1)]
@@ -58,7 +58,7 @@ def recover(roots, m, K=None, R=45.0, verbose=True):
         zb.append(int(cb * 2 + 2) * D[l])
     Tz = max(zb)
     lgZ = sum(2 * math.log10(int(z)) for z in zb)
-    G = int(lgZ / (2 * K)) + 25
+    G = int(lgZ / (2 * K)) + gm
     S = Tz * fmpz(10) ** G
     need = G + max(math.log10(int(D[k])) for k in range(m + 1, m + K + 1)) + 60
     if verbose:
@@ -104,10 +104,18 @@ def recover(roots, m, K=None, R=45.0, verbose=True):
         for j in range(1, m + 1):
             co, cst = rv[j]
             r.append(sum((a * b for a, b in zip(co, zc)), acb(0)) + cst)
-        Rp = acb_poly([r[m - k] for k in range(m + 1)])
-        try:
-            rts = Rp.roots(tol=arb(2) ** (-(ctx.prec - 200)))
-        except Exception:
+        # use midpoints: the radii carried through the recursion are much larger than the real error and made
+        # roots() give up for m >= 19; the candidate is checked afterwards anyway (all coefficients of L*P)
+        Rp = acb_poly([r[m - k].mid() for k in range(m + 1)])
+        rts = None
+        for loss in (200, 2000, ctx.prec // 3):
+            try:
+                rts = [x.mid() for x in Rp.roots(tol=arb(2) ** (-(ctx.prec - loss)), maxprec=4 * ctx.prec)]
+                break
+            except Exception:
+                continue
+        if rts is None:
+            if verbose: print('  complete_m: root isolation failed for a candidate', flush=True)
             continue
         if all(float(abs(x).mid()) < R * 2 for x in rts):
             out.append(rts)
