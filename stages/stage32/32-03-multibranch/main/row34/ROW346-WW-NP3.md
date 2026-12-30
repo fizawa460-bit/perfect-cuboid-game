@@ -1,5 +1,7 @@
 # 行3・4・6 の n = p+3：両脚とも悪い（W-W）を絞る（大半の配置は閉じた）（2026-12-29、Claude）
 
+> 注（2026-12-30）: 「葉の補題で閉じた」配置は p > 4r + 3 = 15 が要り、n = 10・16 では閉じていなかった。`../reductions/ww-exceptions/LEAF-SMALL-P.md` で閉じ直した。n = 10・16 の主成分どうしが重なる残りは `../reductions/ww-exceptions/ROW346-N10-N16-MM.md`。まとめは `../reductions/WW-EXCEPTIONS-N126.md`。
+
 状態: 証明（初等の局所の数え）＋計算機（配置と凸包の木の総当たり）。**新規・未監査**。credit 0。**全次数で閉じた行: 6行中1行のまま。**
 前提: `ROW346-WW-NP2.md`、`../row2/W-WW-NP3.md`（ラベルの規則）、`../reductions/WW-GENERAL-R-OUTLOOK.md`（補題A・B）。
 
