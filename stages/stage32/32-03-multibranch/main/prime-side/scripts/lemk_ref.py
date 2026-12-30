@@ -1,5 +1,5 @@
 # Refined Lemma K: bad*(H) >= sum_pi N_pc(Q^H_pi) - bad(Big), Big over 3-point overgroups computed exactly (Moebius not needed: bad(Big) <= sum over minimal... use exact union via Moebius on overgroups).
-import sys, os; sys.path.insert(0,'/home/user/ps')
+import sys, os; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from place import placements
 from symfix import ALLSUB, preserves, conj_class
 from octa import group
