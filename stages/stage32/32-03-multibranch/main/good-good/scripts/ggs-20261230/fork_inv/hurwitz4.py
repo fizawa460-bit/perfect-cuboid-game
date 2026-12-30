@@ -12,6 +12,10 @@ def cyc(p):
         t.append(l)
     return tuple(sorted(t,reverse=True))
 ID=tuple(range(4))
+def inv(a):
+    r=[0]*4
+    for i in range(4): r[a[i]]=i
+    return tuple(r)
 cls={c:[p for p in P if cyc(p)==c] for c in [(1,1,1,1),(2,1,1),(2,2)]}
 ind={(1,1,1,1):0,(2,1,1):1,(2,2):2}
 def transitive(gens):
@@ -26,11 +30,13 @@ tot=Counter()
 types=[(1,1,1,1),(2,1,1),(2,2)]
 for tt in itertools.product(types,repeat=6):
     if sum(ind[t] for t in tt)!=6: continue
-    cnt=0
+    # count orbits under simultaneous conjugation by S4 (not cnt//24, which undercounts covers with automorphisms)
+    seen=set()
     for gs in itertools.product(*[cls[t] for t in tt]):
         prod=ID
         for g in gs: prod=mul(prod,g)
-        if prod==ID and transitive(gs): cnt+=1
-    if cnt: tot[tt]=cnt//24
+        if prod==ID and transitive(gs):
+            seen.add(min(tuple(mul(mul(c,g),inv(c)) for g in gs) for c in P))
+    if seen: tot[tt]=len(seen)
 print(sum(tot.values()), len(tot))
 for k,v in sorted(tot.items()): print(k,v)
