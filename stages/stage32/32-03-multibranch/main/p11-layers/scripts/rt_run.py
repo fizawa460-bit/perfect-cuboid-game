@@ -15,7 +15,7 @@ def job(a):
         if use_g:
             r=v
             for zf in segs:
-                r,it=rt.track(r,zf,**kw)
+                r,it=(rt.track_fast(r,zf) if attempt==0 else rt.track_fast(r,zf,maxit=8000,hmax=0.05,ctol=1e-3,hmin=1e-12))
                 if r is None: break
         else:
             r,it=rt.track(v,lp,**kw)

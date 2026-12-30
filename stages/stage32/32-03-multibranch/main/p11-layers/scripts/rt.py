@@ -113,3 +113,80 @@ def key(v):
     return tuple((x.real.mid().str(25,radius=False),x.imag.mid().str(25,radius=False)) for x in N+D)
 def ser(v): return [(x.real.mid().str(150,radius=False),x.imag.mid().str(150,radius=False)) for x in v]
 def deser(s): return [acb(arb(a),arb(b)) for a,b in s]
+
+# ---------------- fast double-precision tracking (numpy), used while all points are well separated ----------------
+import numpy as _np
+_KIND=_np.array([0 if k=='f' else 1 for k,i,j in ROWS]); _IDX=_np.array([i for k,i,j in ROWS]); _ZJ=_np.array([j for k,i,j in ROWS])
+def _eqsJ_np(v,z):
+    r=v[:M]; s=v[M:2*M]; x=v[_IDX]
+    dr=x[:,None]-r[None,:]; ds=x[:,None]-s[None,:]
+    f=x*_np.prod(dr*dr,axis=1)/_np.prod(ds*ds,axis=1)
+    g=1/x+_np.sum(2/dr,axis=1)-_np.sum(2/ds,axis=1)
+    zz=z[_ZJ]; q=f/zz
+    F=_np.where(_KIND==0,q-1,g)
+    J=_np.zeros((NU,NU),complex); rows=_np.arange(NU)
+    fm=_KIND==0; cm=~fm
+    J[rows[fm],_IDX[fm]]=(q*g)[fm]
+    J[_np.ix_(rows[fm],_np.arange(M))]=(q[:,None]*(-2/dr))[fm]
+    J[_np.ix_(rows[fm],_np.arange(M,2*M))]=(q[:,None]*(2/ds))[fm]
+    J[rows[cm],_IDX[cm]]=(-1/(x*x)-_np.sum(2/(dr*dr),axis=1)+_np.sum(2/(ds*ds),axis=1))[cm]
+    J[_np.ix_(rows[cm],_np.arange(M))]=(2/(dr*dr))[cm]
+    J[_np.ix_(rows[cm],_np.arange(M,2*M))]=(-2/(ds*ds))[cm]
+    return F,J,q
+def _scales_np(v):
+    p=_np.concatenate([[0j],v]); d=_np.abs(p[1:,None]-p[None,:]); d[_np.arange(len(v)),_np.arange(len(v))+1]=_np.inf
+    return d.min(axis=1)
+def _vel_np(v,z,dz):
+    F,J,q=_eqsJ_np(v,z); zz=z[_ZJ]; b=_np.where(_KIND==0,q/zz*dz[_ZJ],0)
+    return _np.linalg.solve(J,b)
+def _newton_np(v,z,it=6,tol=1e-11):
+    for n in range(it):
+        F,J,_=_eqsJ_np(v,z)
+        try: dv=_np.linalg.solve(J,-F)
+        except _np.linalg.LinAlgError: return v,False
+        sc=_scales_np(v); v=v+dv
+        # converged when each correction is below tol*scale or at the double-precision floor of that point
+        lim=_np.maximum(tol*sc,4e-15*_np.abs(v))
+        if _np.all(_np.abs(dv)<lim): return v,True
+        if _np.max(_np.abs(dv)/sc)>0.5: return v,False
+    return v,False
+def _c(zl): return _np.array([complex(float(a.real.mid()),float(a.imag.mid())) for a in zl])
+def track_fast(v,zf,maxit=4000,hmax=0.15,hmin=1e-9,ctol=1e-2,sw=1e-11):
+    """Track in double precision while min scale > sw; whenever points get closer, take flint steps (track on a sub-interval).
+    v: list of acb (as for track). Returns (v as acb list, it) or (None, info)."""
+    s=0.0; h=0.02; it=0
+    w=_c(v)
+    def zfc(t):
+        z,d=zf(t); return _c(z),_c(d)
+    while s<1-1e-15:
+        it+=1
+        if it>maxit: return None,('maxit',s,it)
+        h=min(h,1-s)
+        if _scales_np(w).min()<sw:
+            # hand over to the multiprecision tracker for the rest of this segment
+            vv=[acb(complex(x)) for x in w]
+            vv,ok,_=newton(vv,zf(s)[0],it=8,tol=1e-30)
+            if not ok: return None,('handover',s,it)
+            s0=s
+            def zsub(t,s0=s0): 
+                z,d=zf(s0+t*(1-s0)); return z,[x*(1-s0) for x in d]
+            r,info=track(vv,zsub,maxit=maxit,hmin=hmin,ctol=ctol,hmax=hmax)
+            return (r,info) if r is not None else (None,info)
+        ok=False
+        try:
+            z0,d0=zfc(s); k1=_vel_np(w,z0,d0)
+            z1,d1=zfc(s+h/2); k2=_vel_np(w+h/2*k1,z1,d1); k3=_vel_np(w+h/2*k2,z1,d1)
+            z2,d2=zfc(s+h); k4=_vel_np(w+h*k3,z2,d2)
+            vp=w+h*(k1+2*k2+2*k3+k4)/6
+            sc=_scales_np(w)
+            x,ok=_newton_np(vp,z2)
+            if ok: ok=_np.max(_np.abs(x-vp)/sc)<ctol
+        except Exception: ok=False
+        if ok: w=x; s+=h; h=min(h*1.6,hmax)
+        else:
+            h/=2
+            if h<hmin: return None,('h',s,it)
+    vv=[acb(complex(x)) for x in w]
+    z,_=zf(1.0)
+    vv,ok,_=newton(vv,z,it=10,tol=1e-30)
+    return (vv,it) if ok else (None,('final newton',))
