@@ -1,5 +1,5 @@
 import numpy as np, sys, pickle, glob, os, collections
-sys.path.insert(0, '/tmp/g2'); from periods import complement_test
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from periods import complement_test
 R1, R2 = 0.3137 + 0.2718j, -0.5772 + 1.4142j
 def mob(x): return 1 + 0j if x is None else (x - R1) / (x - R2)
 PAIRS = [(0, 1), (2, 3), (4, 5)]

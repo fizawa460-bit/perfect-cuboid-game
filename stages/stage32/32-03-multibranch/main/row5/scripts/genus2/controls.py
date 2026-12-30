@@ -1,5 +1,5 @@
-import numpy as np, sys
-sys.path.insert(0, '/tmp/g2'); from periods import *
+import numpy as np, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from periods import *
 R1, R2 = 0.3137 + 0.2718j, -0.5772 + 1.4142j
 def mob(x): return (x - R1) / (x - R2)
 # control 1: y^2 = x^6 - 1, om1 = x dx / y (pullback from u = x^2), complement should be CM by Q(sqrt-3)
