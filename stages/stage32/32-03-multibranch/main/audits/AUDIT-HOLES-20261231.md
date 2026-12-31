@@ -329,7 +329,7 @@ python3 refp.py          # 628 本の指紋を計算し直し、多重集合で�
 
 ### 再現
 ```
-cd /tmp/hole/audit_1995
+cd holes-20261231-scripts/audit_1995
 python3 -I resid_indep.py   # 留数の照合の独立な再計算: 0、放物型 0
 python3 -I gaps.py          # 例外の一覧 34 個、127 以上で 0 個
 ```
