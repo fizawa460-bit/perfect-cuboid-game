@@ -27,7 +27,7 @@ k=8・γ=0・余り(0,0)・混合型で Problem W に解がないことを、**�
 | 結果 | 種類 | 監査 | 新規/既出 | 場所 |
 |---|---|---|---|---|
 | 上限 10^42.11（E19 §22 の定数の鎖）を手元で再現 | 計算 | — | 既出 | `R3tQ…/working-notes.md` |
-| 上限 **無条件 10^21.52**、床 **10^8.27**（E19 §7–17 の筋の枠内）。部品は P″・種なし 19→11・係数 1/2・定理 C″ | 証明（筋）＋計算 | 監査済の組み合わせ（P″ 条件つきPASS、種なし19・11 PASS、係数1/2 条件つきPASS、C″ 条件つきPASS） | 新規 | `R3tQ…/working-notes.md`、`audit-Pdd.md`・`audit-seedless.md`・`audit-seedless2.md`・`audit-coef2.md`・`audit-Cpp.md` |
+| 上限 **無条件 10^21.52**（2027-01-02 注: 古い値。12-18 に監査済みで **10^8.6671** に更新、`../claude-threads-20261218/README.md`・`audit-K1.md`。「無条件」は全成分 φ_g = id を仮定しない意味）、床 **10^8.27**（E19 §7–17 の筋の枠内）。部品は P″・種なし 19→11・係数 1/2・定理 C″ | 証明（筋）＋計算 | 監査済の組み合わせ（P″ 条件つきPASS、種なし19・11 PASS、係数1/2 条件つきPASS、C″ 条件つきPASS） | 新規 | `R3tQ…/working-notes.md`、`audit-Pdd.md`・`audit-seedless.md`・`audit-seedless2.md`・`audit-coef2.md`・`audit-Cpp.md` |
 | 上限 10^19.91（殻の減衰） | 証明（筋） | 条件つきPASS（audit-coef3.md。上限スレッドのメモでは未監査扱いのまま、と説明書スレッドが注記） | 新規 | `R3tQ…/sub-coef3.md`、`audit-coef3.md` |
 | 上限 **10^16.81**（殻の数え方を変えた） | 証明（筋） | 条件つきPASS（書き足し3点） | 新規 | `R3tQ…/sub-shellK.md`、`audit-shellK.md` |
 | 上限 10^14.88（定数の詰め、全5段） | 証明（筋） | 条件つきPASS。監査の指摘（3巡回型の成分の数え漏れ）は筋で塞いだが、その部分は未監査 | 新規 | `R3tQ…/sub-tight.md`、`audit-tight.md`、working-notes 6巡目 |
