@@ -1,0 +1,22 @@
+m 4 ordered tuples 141 orbits 10 covers to find 156
+((1, 1, 1, 1), (1, 1, 1, 1), (1, 1, 1, 1), (2, 2), (2, 2), (2, 2)) 1 minsep inf extra valid sols 2870 NEW 0
+<string>:120: RuntimeWarning: invalid value encountered in divide
+((1, 1, 1, 1), (2, 2), (1, 1, 1, 1), (2, 2), (1, 1, 1, 1), (2, 2)) 1 minsep inf extra valid sols 2854 NEW 0
+<string>:120: RuntimeWarning: overflow encountered in divide
+((1, 1, 1, 1), (1, 1, 1, 1), (2, 1, 1), (2, 1, 1), (2, 2), (2, 2)) 2 minsep 6.51e-01 extra valid sols 2963 NEW 0
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_polynomial_impl.py:251: RuntimeWarning: overflow encountered in divide
+  A[0, :] = -p[1:] / p[0]
+Traceback (most recent call last):
+  File "/tmp/gg2/fork_m5/verify.py", line 20, in <module>
+    r=analyse(X,tt,A,Bb,M,Mi)
+  File "<string>", line 164, in analyse
+  File "<string>", line 169, in analysePQ
+  File "<string>", line 129, in roots_mult
+  File "/usr/local/lib/python3.13/dist-packages/numpy/lib/_polynomial_impl.py", line 252, in roots
+    roots = eigvals(A)
+  File "/usr/local/lib/python3.13/dist-packages/numpy/linalg/_linalg.py", line 1253, in eigvals
+    _assert_finite(a)
+    ~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/dist-packages/numpy/linalg/_linalg.py", line 263, in _assert_finite
+    raise LinAlgError("Array must not contain infs or NaNs")
+numpy.linalg.LinAlgError: Array must not contain infs or NaNs
