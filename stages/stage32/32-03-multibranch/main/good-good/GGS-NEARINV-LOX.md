@@ -206,4 +206,4 @@ a が奇数なら M は偶数で、ノルム(β+1)=−1。どちらもノルム 
 
 ### 6. 再現
 
-cd /tmp/gg2/fork_geo2; python3 -I example2N.py（数秒〜1分程度、メモリは小さい）
+cd scripts/ggs-20270102/fork_geo2; python3 -I example2N.py（数秒〜1分程度、メモリは小さい）
